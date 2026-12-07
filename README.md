@@ -56,21 +56,20 @@
 
 ## 3. 現状
 
-- 2026-12-07: packer を新規作成（pack.ts、pack.test.ts、PackerTool.tsx）。archiver は削除済み。npm run check の結果は未確認。
+- 2026-12-07: packer を新規作成（pack.ts、pack.test.ts、PackerTool.tsx）。archiver は削除済み。npm run check 通過（型チェック・lint・テスト28件）。packer の目視は未了。
 - 画面の目視確認は、dev で responsive-fix と packer の起動のみ（他ツールは未確認）。
 - CLI の実機テストは未確認。
 - npm audit で脆弱性 6件（critical 2件）の表示あり。内容は未確認。
 
 ## 4. 次にやること（上から順）
 
-1. [ ] npm run check の結果確認。型エラーがあれば packer を直す。
-2. [ ] packer をブラウザで実動作確認（フォルダ選択、警告表示）。
-3. [ ] packer の ZIP 出力（lib/download の中身を確認してから実装）。
-4. [ ] packer に cleanup（未使用CSS削除）を通すオプションを追加。
-5. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
-6. [ ] xterm.js の仮想ターミナルパネル（pack / clean / resize コマンドで既存ロジックを呼ぶ）。
-7. [ ] npm audit の確認（npm audit fix --force は破壊的変更を含むので実行しない）。
-8. [ ] src/app/App.tsx の REPO を自分のURLに変更、GitHub Pages デプロイ。
+1. [ ] packer をブラウザで実動作確認（フォルダ選択、警告表示）。
+2. [ ] packer の ZIP 出力（lib/download の中身を確認してから実装）。
+3. [ ] packer に cleanup（未使用CSS削除）を通すオプションを追加。
+4. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
+5. [ ] xterm.js の仮想ターミナルパネル（pack / clean / resize コマンドで既存ロジックを呼ぶ）。
+6. [ ] npm audit の確認（npm audit fix --force は破壊的変更を含むので実行しない）。
+7. [ ] src/app/App.tsx の REPO を自分のURLに変更、GitHub Pages デプロイ。
 
 ## 5. 落とし穴
 
@@ -86,4 +85,4 @@
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
-| 2026-12-07 | Claude | responsive-auto-fix を Reflow に改名。archiver を packer に置き換え（pack.ts + テスト + UI）。README を引き継ぎ形式に再構成 | npm run check の結果と packer の目視は未確認。次は ZIP 出力 |
+| 2026-12-07 | Claude | responsive-auto-fix を Reflow に改名。archiver を packer に置き換え（pack.ts + テスト + UI）。README を引き継ぎ形式に再構成 | npm run check 通過。packer の目視は未確認。次は ZIP 出力 |
