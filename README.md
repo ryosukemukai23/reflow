@@ -181,6 +181,12 @@ clone の仕様:
   - 品質: React Testing Library で画面操作テストを数件、アクセシビリティ（キーボード操作、aria、フォーカス）、ErrorBoundary と読み込み/失敗表示、GitHub Actions で npm run check、README に設計メモ（なぜその設計にしたか）と操作GIF
   - 優先案: C（差分の採用/却下）を Undo/Redo つきで作り、コンポーネントテスト・CI・設計メモを足す
   - 注意: clone/bridge/Playwright は Node 中心で React の力が見えにくい。説明できる範囲だけ実装し、1〜2個を作り込む
+- W. 画面プレビュー（未着手・案のみ、動作は未確認）
+  - 方式: (1) iframe の srcDoc（最初はこれ） (2) Blob URL（複数ファイルのサイトを、パスを書き換えて表示。clone の fixRef とパス変換 T を流用） (3) Service Worker で仮想サーバー（重く、保守負担が大きいので後回し）
+  - 機能: 幅の切り替え（375/768/1280px）、ビフォー/アフターの2画面並べ（スクロール同期）、差分の採用/却下を反映した HTML の即時表示、postMessage で iframe 内の要素クリックから差分・セレクタを強調、clone 結果のページめくり
+  - 安全: sandbox を必ず付ける（既定は sandbox=""）。allow-scripts と allow-same-origin を同時に付けない。取得したコードの外部通信は CSP の meta で制限できる
+  - 注意: JS 描画のサイトは取得した HTML だけでは正しく出ない。大きな HTML は再描画をデバウンスする。ブラウザ内の処理なので Vercel 上でも動く
+  - 面接の材料: ref での iframe 操作、postMessage、状態から表示用 HTML を作る設計、sandbox の判断理由
 
 ## 6. 引き継ぎログ（直近のみ）
 
