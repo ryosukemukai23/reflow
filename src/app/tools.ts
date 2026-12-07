@@ -28,4 +28,9 @@ export const TOOLS: Tool[] = [
     label: "Site Packer",
     Component: lazy(() => import("@/features/packer/PackerTool")),
   },
+  {
+    id: "clone",
+    label: "Site Clone",
+    Component: lazy(() => import("@/features/clone/CloneTool")),
+  },
 ];

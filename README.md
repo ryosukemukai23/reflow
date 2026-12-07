@@ -36,6 +36,7 @@
 - ビルド: npm run build
 - CLI: npx playwright install chromium のあと npm run rfix -- <file.html または URL> --json
 - CLI の終了コード: 0 問題なし、1 問題が残った、2 実行エラー。出力は rfix-out/fix.css と rfix-out/report.json。
+- clone: npm run clone -- <URL> [--out clone-out] [--pages 1] [--delay 5]。robots.txt で禁止されたURLは実行しない。ページ数は1〜20、間隔は3秒以上。初回は npx playwright install chromium
 
 ## 2. 構成
 
@@ -44,7 +45,9 @@
 - src/lib/: download / dropzone / format
 - src/styles/: tokens.css、app.css
 - src/features/<tool>/: ロジック（純粋関数 + *.test.ts）と *Tool.tsx
-- cli/rfix.ts: CLI。検出・修正ロジックは features/responsive-fix と共有
+- cli/rfix.ts: 検査 CLI。検出・修正ロジックは features/responsive-fix と共有
+- cli/clone.ts: URL保存 CLI（Playwright）
+- cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping と /__reflow/run を足し、Web 画面から clone をローカル実行する
 
 ツール一覧:
 
@@ -52,31 +55,56 @@
 - cleanup: 未使用CSS/画像/JSの検出、SCSS分割
 - resize: 画像の一括リサイズ
 - merge: 行単位LCS差分
-- packer: HTML + CSS/JS/画像を単一HTMLへ（旧 archiver。2026-12-07 に置き換え）
+- packer: HTML + CSS/JS/画像を単一HTMLへ。フォルダのドロップ対応。単一HTML・ZIPのダウンロード（旧 archiver。2026-12-07 に置き換え）
+- clone: URLを指定してHTML・CSS・JS・画像・フォントを保存し、パスをローカルに書き換える。画面（features/clone）はコマンド表示、dev 時のみ「ローカルで実行」ボタンと出力欄を表示する
+
+clone の仕様:
+
+- 保存先は clone-out/<保存名>/（.gitignore 済み）。index.html、page_2.html ..、assets/css|js|img|font|media/
+- Playwright で読み込み、ゆっくりスクロールして遅延読み込みを待つ。同一ホストのリンクをたどる（最大20ページ、間隔3秒以上）。ページ番号は取得順
+- 書き換え: src / href / poster 属性と、CSS 内の url()。保存したアセットはローカルパス、保存したページ同士の href は page_N.html（ハッシュは維持）、保存していないページや素材は絶対URLにして元サイトへ飛ばす。#、mailto:、tel: はそのまま
+- 書き換えの実装は cli/clone.ts の fixRef（呼び出しは HTML 書き出しループ内、pageByUrl は URL から保存ファイル名への対応表）
+- Stealth・UA偽装・Cookie/LocalStorage取得・API記録は入れない。自分のサイト、または許可のあるサイトだけに使う
 
 ## 3. 現状
 
-- 2026-12-07: packer を新規作成（pack.ts、pack.test.ts、PackerTool.tsx）。archiver は削除済み。npm run check 通過（型チェック・lint・テスト28件）。packer はフォルダのドロップ読み込み・埋め込み・警告表示を目視確認済み。ZIP出力は実装済みでダウンロードは未確認。
-- 画面の目視確認は、dev で responsive-fix と packer の起動のみ（他ツールは未確認）。
-- CLI の実機テストは未確認。
+- 2026-12-07: npm run check 通過（型チェック・lint・テスト6ファイル・32件）。
+- packer: フォルダのドロップ読み込み、CSS/JS/画像の埋め込み、警告表示は目視確認済み。単一HTML・ZIPのダウンロードと、保存した packed.html の表示は未確認。
+- clone: CLI で example.com と https://test.medibody.info/（9ページ・219アセット）を取得して確認済み。画面の「ローカルで実行」から1ページ・9ページの実行と [exit 0] まで確認済み。保存した9ページ同士のリンク（page_N.html）と、未保存ページの絶対URL化は、ブラウザで動作確認済み（RYOSUKE の目視）。
+- clone の未対応: srcset、インライン style の url()。元のJSが残るサイトは、開いたときに表示が崩れることがある。画面からの ZIP ダウンロードは無い（clone-out/ を直接開く）。
+- vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
+- 画面の目視確認は responsive-fix・packer・clone のみ。他ツールは未確認。
+- rfix CLI の実機テストは未確認。
 - npm audit で脆弱性 6件（critical 2件）の表示あり。内容は未確認。
 
 ## 4. 次にやること（上から順）
 
 1. [ ] packer のダウンロード（単一HTML・ZIP）と、保存した packed.html の表示を確認。
-2. [ ] packer に cleanup（未使用CSS削除）を通すオプションを追加。
-3. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
-4. [ ] xterm.js の仮想ターミナルパネル（pack / clean / resize コマンドで既存ロジックを呼ぶ）。
-5. [ ] npm audit の確認（npm audit fix --force は破壊的変更を含むので実行しない）。
-6. [ ] src/app/App.tsx の REPO を自分のURLに変更、GitHub Pages デプロイ。
+2. [ ] clone の改善: srcset、インライン style の url()、画面からの ZIP ダウンロード（bridge に clone-out/<名前> を返す口を足す。§5 の方針を守る）。
+3. [ ] packer に cleanup（未使用CSS削除）を通すオプションを追加。
+4. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
+5. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
+6. [ ] npm audit の確認（npm audit fix --force は破壊的変更を含むので実行しない）。
+7. [ ] src/app/App.tsx の REPO を自分のURLに変更、GitHub Pages デプロイ。
 
 ## 5. 落とし穴
 
-- ブラウザは他サイトのHTMLをCORSで読めない。外部URLの取得を Web UI に入れない。
+- ブラウザは他サイトのHTMLをCORSで読めない。外部URLの取得を Web UI に直接入れない。clone は CLI を dev サーバー経由で呼ぶ。
 - Playwright / Puppeteer はブラウザ内で動かない。CLI 側に置く。
 - 検査関数は inspect.page.js に1か所だけ定義し、iframe と Playwright が同じソースを評価する（import 禁止の自己完結関数）。
 - Web UI の iframe 検証は sandbox でスクリプトを実行しない。外部CSS・JSは読み込まれない。
-- ターミナルに cat > を含む行を途中から貼ると、ファイルが壊れる。README を触る前は git status --short で未コミットを確認する。壊れたら git restore README.md。
+- cli/bridge.ts は任意コマンド実行の口にしない。許可は clone のみ。引数は検証して spawn の配列で渡す（shell 不使用）。保存先は clone-out/<英数字> に固定。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
+- bridge は dev サーバー専用（apply: serve）。ビルド後・Pages には含まれない。Pages では実行ボタンが出ず、コマンドと手順だけが表示される。
+- Vite が clone-out/ を監視すると、保存のたびにページがリロードされる。vite.config.ts の server.watch.ignored を外さない。
+- clone-out/ は ESLint の対象外にする（package.json の lint に --ignore-pattern 'clone-out/**'）。保存したサイトの minify 済み JS で数千件のエラーが出て npm run check が落ちた。
+- 同じ保存名で clone を再実行すると、中身が上書きされる。残したいものは保存名を変えるか、先にコピーする。
+- clone は1ページごとに十数秒かかり、2ページ目以降は間隔（既定5秒）も空ける。9ページで数分かかる。ログが (1/9) で止まって見えても実行中のことが多い。止めるときは画面の「停止」。裏に残ったら pkill -f cli/clone.ts と pkill -f chromium。
+- dev を起動したまま別のターミナルで npm run dev を実行すると、5174 など別ポートで起動する。pkill -f vite で止めてから起動し直す。
+- 長いコマンドは1行ずつ貼る。ターミナルの折り返しで2つのコマンドが連結され、保存先が clone-out/site-linkednpm になったことがある。
+- ターミナルに cat > や python3 - を含む長いコマンドを貼ると、途中が抜けてファイルが作られないことがある。バッククォートを含むコードは特に切れやすい（heredoc> で待機したら Ctrl+C）。貼ったあとに ls と grep と npm run check で必ず確認する（clone.ts と command.test.ts がこれで一度抜けた）。
+- zsh では grep の --include=*.ts がファイル名の展開と解釈されて失敗する。引用符で囲む。
+- ターミナルのコマンドにコメント（#）を付けない（zsh で command not found: # になる）。
+- README を触る前は git status --short で未コミットを確認する。壊れたら git restore README.md。
 - VS Code で ~/Alfree 全体を開くとアプリが落ちることがある。案件ごとに code reflow のように開く。
 - npm のコマンドは reflow フォルダの中で実行する（~/Alfree には package.json がない）。
 
@@ -84,4 +112,4 @@
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
-| 2026-12-07 | Claude | responsive-auto-fix を Reflow に改名。archiver を packer に置き換え（pack.ts + テスト + UI）。README を引き継ぎ形式に再構成 | npm run check 通過（30件）。packer の読み込み・埋め込み・警告は目視確認済み、ZIP出力は実装済み（ダウンロードは未確認）。次は cleanup 連携 |
+| 2026-12-07 | Claude | archiver を packer に置き換え（pack.ts + テスト + UI + ZIP出力 + フォルダD&D）。clone CLI、Site Clone 画面、dev 用の橋渡し（cli/bridge.ts）を追加。clone のリンク書き換え（fixRef）を追加。vite.config.ts と lint から clone-out を除外。README を引き継ぎ形式に再構成 | npm run check 通過（32件）。clone は test.medibody.info で9ページ取得、画面実行、ページ間リンクまで確認済み。packer のダウンロードは未確認。次は §4 の1番 |

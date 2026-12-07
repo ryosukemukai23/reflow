@@ -1,0 +1,135 @@
+import { useEffect, useRef, useState } from "react";
+import { CodeBlock, Field } from "@/components/ui";
+import { cloneCommand, validateClone, type CloneOptions } from "./command";
+
+const SETUP = `git clone <このリポジトリのURL>
+cd reflow
+npm install
+npx playwright install chromium
+npm run dev`;
+
+export default function CloneTool() {
+  const [opts, setOpts] = useState<CloneOptions>({ url: "", pages: 1, delay: 5, name: "site" });
+  const [bridge, setBridge] = useState(false);
+  const [log, setLog] = useState("");
+  const [running, setRunning] = useState(false);
+  const abort = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    fetch("/__reflow/ping", { headers: { "x-reflow": "1" } })
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((t) => setBridge(t === "reflow-bridge"))
+      .catch(() => setBridge(false));
+  }, []);
+
+  const error = opts.url ? validateClone(opts) : null;
+  const command = opts.url && !error ? cloneCommand(opts) : "";
+
+  async function run() {
+    const ctrl = new AbortController();
+    abort.current = ctrl;
+    setLog("");
+    setRunning(true);
+    try {
+      const res = await fetch("/__reflow/run", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-reflow": "1" },
+        body: JSON.stringify({ cmd: "clone", ...opts }),
+        signal: ctrl.signal,
+      });
+      if (!res.body) throw new Error("ストリームを取得できません");
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        setLog((l) => l + dec.decode(value, { stream: true }));
+      }
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setLog((l) => l + "\n[error] " + (e as Error).message);
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <div className="page">
+      <p className="sub">
+        URLを指定してサイトを保存します。自分のサイト、または許可のあるサイトだけに使ってください。robots.txt
+        で禁止されたURLは実行しません。
+      </p>
+      <div className="panel" style={{ marginTop: 12 }}>
+        <Field label="ターゲットURL">
+          <input
+            value={opts.url}
+            placeholder="https://example.com/"
+            onChange={(e) => setOpts({ ...opts, url: e.target.value.trim() })}
+          />
+        </Field>
+        <div className="grid2" style={{ marginTop: 12 }}>
+          <Field label="最大ページ数 (1-20)">
+            <input
+              type="number"
+              min={1}
+              max={20}
+              value={opts.pages}
+              onChange={(e) => setOpts({ ...opts, pages: Number(e.target.value) })}
+            />
+          </Field>
+          <Field label="読込間隔 (秒, 3以上)">
+            <input
+              type="number"
+              min={3}
+              value={opts.delay}
+              onChange={(e) => setOpts({ ...opts, delay: Number(e.target.value) })}
+            />
+          </Field>
+        </div>
+        <Field label="保存名（clone-out/ 以下のフォルダ名）">
+          <input value={opts.name} onChange={(e) => setOpts({ ...opts, name: e.target.value.trim() })} />
+        </Field>
+        {error && <p className="error">{error}</p>}
+      </div>
+
+      {command && <CodeBlock text={command} filename="clone.sh" />}
+
+      <div className="row" style={{ margin: "12px 0" }}>
+        {bridge ? (
+          <>
+            <button type="button" disabled={!command || running} onClick={() => void run()}>
+              ローカルで実行
+            </button>
+            <button type="button" disabled={!running} onClick={() => abort.current?.abort()}>
+              停止
+            </button>
+          </>
+        ) : (
+          <p className="sub">
+            実行ボタンは、ローカルで npm run dev を起動したときだけ出ます。下の手順で実行してください。
+          </p>
+        )}
+      </div>
+
+      {log && (
+        <pre
+          style={{
+            background: "#000",
+            color: "#fff",
+            padding: 12,
+            minHeight: 160,
+            maxHeight: 360,
+            overflow: "auto",
+            whiteSpace: "pre-wrap",
+          }}
+        >
+          {log}
+        </pre>
+      )}
+
+      <p className="sub" style={{ marginTop: 16 }}>
+        ローカル実行の手順（初回のみ）
+      </p>
+      <CodeBlock text={SETUP} filename="setup.sh" />
+    </div>
+  );
+}
