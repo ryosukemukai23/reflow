@@ -117,6 +117,17 @@ clone の仕様:
 - G. 進捗とキャンセル（Web Worker）
 - H. 作業の自動保存・処理履歴（IndexedDB）
 - I. JS → TypeScript 変換（見送り寄り）
+- J. 公開前ヘルスチェック（Playwright。未着手・設計案のみ、動作は未確認）
+  - チェック項目: リンク切れ、画像/CSS/JSの404、コンソールエラー、混在コンテンツ、alt 抜け
+  - 公開前の事故: noindex の残り、title/description/OGP/favicon、robots.txt/sitemap.xml、テストURL（test.xxx.info、localhost）の残り、ダミーテキスト（lorem ipsum、ダミー、TODO）、フォーム送信先
+  - 見た目: 375/768/1280px で横スクロール検出（scrollWidth > innerWidth）、はみ出し要素の一覧、スクリーンショット
+  - 品質: axe-core でアクセシビリティ違反、重い画像の一覧
+  - 実装方法: cli/check.ts を作り、clone と同じ形の引数（URL、--pages、--delay）で Playwright を動かす。結果は JSON と、画面で読める一覧（エラー/警告/情報）で出す
+  - bridge: cmd=check を許可コマンドに追加し、引数は clone と同じく厳しく検査する。許可は clone、clone-out の ZIP 取得、check だけ（§5 の方針を守る）
+  - 制約: Playwright は Node で動くため、Vercel 上の画面では実行できない。手元の npm run dev のときだけ実行ボタンを出し、Vercel では手順のみ表示する
+  - 依存: playwright は devDependencies にし、本番ビルドに入れない。追加後は npm audit --omit=dev が0件のままか確認する。npm audit fix --force は使わない
+  - 取得の手加減: --delay は3秒以上を維持し、robots.txt を守る。対象は自分の案件サイトに限る
+  - 最初に作る範囲: (1) リンク切れ・読み込み失敗 (2) noindex とテストURLの残り (3) 横スクロール検出（3幅）
 
 ## 6. 引き継ぎログ（直近のみ）
 
