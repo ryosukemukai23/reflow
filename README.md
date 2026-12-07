@@ -41,6 +41,7 @@
 ## 2. 構成
 
 - src/app/: シェル、ツール登録（tools.ts。追加は1行）、テーマ
+- src/app/usage.ts: 各ツールの「使い方」の文言（ツールを足すときは、ここにも同じ id で足す）。表示は src/components/Usage.tsx、各ツールを包むのは tools.ts の tool()
 - src/components/: 共通UI（CodeBlock, Field など）
 - src/lib/: download / dropzone / format
 - src/styles/: tokens.css、app.css
@@ -55,7 +56,6 @@
 - cleanup: 未使用CSS/画像/JSの検出、SCSS分割
 - resize: 画像の一括リサイズ
 - merge: 行単位LCS差分
-- packer: HTML + CSS/JS/画像を単一HTMLへ。フォルダのドロップ対応。単一HTML・ZIPのダウンロード（旧 archiver。2026-12-07 に置き換え）
 - clone: URLを指定してHTML・CSS・JS・画像・フォントを保存し、パスをローカルに書き換える。画面（features/clone）はコマンド表示、dev 時のみ「ローカルで実行」ボタンと出力欄を表示する
 
 clone の仕様:
@@ -68,8 +68,7 @@ clone の仕様:
 
 ## 3. 現状
 
-- 2026-12-07: npm run check 通過（型チェック・lint・テスト6ファイル・32件）。
-- packer: フォルダのドロップ読み込み、CSS/JS/画像の埋め込み、警告表示は目視確認済み。単一HTML・ZIPのダウンロードと、保存した packed.html の表示は未確認。
+- 2026-12-07: packer を削除（不要になったため）。各ツールの上に「使い方」を表示（usage.ts、Usage.tsx、tools.ts）。clone 以外の文言は README の機能説明から書いたもので、画面との照合は未了。npm run check 通過。
 - clone: CLI で example.com と https://test.medibody.info/（9ページ・219アセット）を取得して確認済み。画面の「ローカルで実行」から1ページ・9ページの実行と [exit 0] まで確認済み。保存した9ページ同士のリンク（page_N.html）と、未保存ページの絶対URL化は、ブラウザで動作確認済み（RYOSUKE の目視）。
 - clone の未対応: srcset、インライン style の url()。元のJSが残るサイトは、開いたときに表示が崩れることがある。画面からの ZIP ダウンロードは無い（clone-out/ を直接開く）。
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
@@ -79,13 +78,11 @@ clone の仕様:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] packer のダウンロード（単一HTML・ZIP）と、保存した packed.html の表示を確認。
-2. [ ] clone の改善: srcset、インライン style の url()、画面からの ZIP ダウンロード（bridge に clone-out/<名前> を返す口を足す。§5 の方針を守る）。
-3. [ ] packer に cleanup（未使用CSS削除）を通すオプションを追加。
-4. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
-5. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
-6. [ ] npm audit の確認（npm audit fix --force は破壊的変更を含むので実行しない）。
-7. [ ] src/app/App.tsx の REPO を自分のURLに変更、GitHub Pages デプロイ。
+1. [ ] clone の改善: srcset、インライン style の url()、画面からの ZIP ダウンロード（bridge に clone-out/<名前> を返す口を足す。§5 の方針を守る）。
+2. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
+3. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
+4. [ ] npm audit の確認（npm audit fix --force は破壊的変更を含むので実行しない）。
+5. [ ] src/app/App.tsx の REPO を自分のURLに変更、GitHub Pages デプロイ。
 
 ## 5. 落とし穴
 
@@ -112,4 +109,4 @@ clone の仕様:
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
-| 2026-12-07 | Claude | archiver を packer に置き換え（pack.ts + テスト + UI + ZIP出力 + フォルダD&D）。clone CLI、Site Clone 画面、dev 用の橋渡し（cli/bridge.ts）を追加。clone のリンク書き換え（fixRef）を追加。vite.config.ts と lint から clone-out を除外。README を引き継ぎ形式に再構成 | npm run check 通過（32件）。clone は test.medibody.info で9ページ取得、画面実行、ページ間リンクまで確認済み。packer のダウンロードは未確認。次は §4 の1番 |
+| 2026-12-07 | Claude | archiver を packer に置き換え（pack.ts + テスト + UI + ZIP出力 + フォルダD&D）。clone CLI、Site Clone 画面、dev 用の橋渡し（cli/bridge.ts）を追加。clone のリンク書き換え（fixRef）を追加。vite.config.ts と lint から clone-out を除外。README を引き継ぎ形式に再構成 | npm run check 通過（32件）。clone は test.medibody.info で9ページ取得、画面実行、ページ間リンクまで確認済み。packer は削除済み。使い方の文言（clone 以外）は画面と未照合。次は §4 の1番 |

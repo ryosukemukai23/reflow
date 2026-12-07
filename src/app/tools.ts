@@ -1,4 +1,6 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { createElement, lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { Usage } from "@/components/Usage";
+import { USAGE } from "./usage";
 
 export interface Tool {
   id: string;
@@ -6,31 +8,26 @@ export interface Tool {
   Component: LazyExoticComponent<ComponentType>;
 }
 
+type Loader = () => Promise<{ default: ComponentType }>;
+
+function tool(id: string, label: string, load: Loader): Tool {
+  return {
+    id,
+    label,
+    Component: lazy(async () => {
+      const mod = await load();
+      const Inner = mod.default;
+      const Wrapped: ComponentType = () =>
+        createElement("div", null, createElement(Usage, { steps: USAGE[id] ?? [] }), createElement(Inner));
+      return { default: Wrapped };
+    }),
+  };
+}
+
 export const TOOLS: Tool[] = [
-  {
-    id: "fix",
-    label: "Responsive Fix",
-    Component: lazy(() => import("@/features/responsive-fix/ResponsiveFix")),
-  },
-  {
-    id: "cleanup",
-    label: "CSS クリーンアップ",
-    Component: lazy(() => import("@/features/cleanup/CleanupTool")),
-  },
-  {
-    id: "resize",
-    label: "画像リサイズ",
-    Component: lazy(() => import("@/features/resize/ResizeTool")),
-  },
-  { id: "merge", label: "コード差分", Component: lazy(() => import("@/features/merge/MergeTool")) },
-  {
-    id: "packer",
-    label: "Site Packer",
-    Component: lazy(() => import("@/features/packer/PackerTool")),
-  },
-  {
-    id: "clone",
-    label: "Site Clone",
-    Component: lazy(() => import("@/features/clone/CloneTool")),
-  },
+  tool("fix", "Responsive Fix", () => import("@/features/responsive-fix/ResponsiveFix")),
+  tool("cleanup", "CSS クリーンアップ", () => import("@/features/cleanup/CleanupTool")),
+  tool("resize", "画像リサイズ", () => import("@/features/resize/ResizeTool")),
+  tool("merge", "コード差分", () => import("@/features/merge/MergeTool")),
+  tool("clone", "Site Clone", () => import("@/features/clone/CloneTool")),
 ];
