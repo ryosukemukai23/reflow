@@ -187,6 +187,14 @@ clone の仕様:
   - 安全: sandbox を必ず付ける（既定は sandbox=""）。allow-scripts と allow-same-origin を同時に付けない。取得したコードの外部通信は CSP の meta で制限できる
   - 注意: JS 描画のサイトは取得した HTML だけでは正しく出ない。大きな HTML は再描画をデバウンスする。ブラウザ内の処理なので Vercel 上でも動く
   - 面接の材料: ref での iframe 操作、postMessage、状態から表示用 HTML を作る設計、sandbox の判断理由
+- X. サードパーティで実現する候補（未着手・案のみ。名前・用途は記憶による。採用時に npm とライセンスを確認する）
+  - Playwright + pixelmatch: 見た目の差分検出。変換前後（Tailwind 変換、cleanup、パス変換）の検証、本番/テストの比較。Node 側（bridge）で動かし、結果画像を React で並べて表示。最優先
+  - axe-core: アクセシビリティ検査（J に追加）
+  - Lighthouse / Unlighthouse: 性能・SEO・ベストプラクティス（J の品質項目を置き換え）
+  - Satori + resvg: OGP 画像の一括生成
+  - ブラウザ内（Vercel 上でも動く）: SVGO、jSquash（WebP/AVIF）、Monaco/CodeMirror（差分表示）、Prettier standalone、lightningcss WASM、PostCSS/acorn/Babel（AST 書き換え）、fflate
+  - 重いもの: harfbuzzjs/subset-font（日本語フォントのサブセット）、Transformers.js（深度推定）、Tesseract.js（OCR）、Crawlee（巡回）、WebContainers（商用条件を確認）
+  - 採用基準: Node 専用は devDependencies（npm audit --omit=dev を0件に保つ）。ブラウザ内は遅延読み込み。ライセンスは商用可（MIT、Apache-2.0 等）。npm audit fix --force は使わない
 
 ## 6. 引き継ぎログ（直近のみ）
 
