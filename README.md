@@ -106,6 +106,24 @@ clone の仕様:
 - コミットの前に npm run check を通す。エディタで開いたファイルにターミナルの文字（npm run dev など）が混ざることがあり、cleanup.test.ts の import 行の先頭に混入して typecheck が落ちたことがある。
 - npm run dev を --host で外部に公開しない。bridge は localhost 以外を拒否する作りで、開発サーバーの脆弱性（vite/esbuild）の前提も変わる。
 
+## 機能候補：優先一覧（2026-12-07・見立てで、実測ではない）
+
+詳細は、下の A〜AB を見る。3つのAI（Claude、Gemini、ChatGPT 系）と、判定基準（速度・正確さ・機密で AI に勝てるか）で絞った。
+
+最初に作る（この順）:
+1. Privacy Scanner（Z、AA。ブラウザ内。最優先）
+2. J ヘルスチェック + AB セキュリティチェック（巡回結果を共有。R sitemap、メタ一覧、タグ抜けも同じ巡回で）
+3. T パス形式の一括変換（AI との比較実験もする）
+4. Data Cleaner（CSV。Z の csv-diff-align と統合）
+5. Folder Analyzer（SHA-256 の重複検出）
+6. project-vault（O と統合。T の公開ディレクトリ設定の保存先）
+
+条件つき: A Tailwind 変換、S のうち WebP + srcset、encoding-lint、C/W 比較ビュー・プレビュー（E と W は統合）
+後回し: PDF、Document Generator、B 部品一覧（規約確認が先）
+見送り: I JS→TS、K jQuery、Q 3D化、media、git-release-note、portfolio-audit、Dependency Auditor、Build Log Analyzer
+
+方針: 機能数より、3〜5個を作り込む（大量処理、差分確認、エラー理由の表示、元データを壊さない、再現性、テスト）。画面に「ブラウザ完結 / 手元でのみ」のバッジを出す。
+
 ## 機能候補（未着手・2026-12-07 時点）
 
 - A. CSS/HTML → Tailwind 変換（小さな部品向け。構造セレクタ・擬似要素は手直しが残る）
