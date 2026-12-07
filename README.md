@@ -144,6 +144,13 @@ clone の仕様:
   - PNG ロゴ: 輪郭トレースで SVG 化してから同じ手順。単色の単純な形のみ
   - 写真: 本物の3Dは不可。疑似3D（深度推定でのパララックス、板を傾ける、シルエット押し出し）。見栄えは入力次第
   - 実装: ブラウザ内で完結。three.js はこのツールのページだけ遅延読み込みにして、他ツールのバンドルを増やさない
+- R. sitemap.xml 自動作成（未着手・案のみ、動作は未確認）
+  - 方式: URL を入れて、robots.txt と既存 sitemap（WordPress は /wp-sitemap.xml）を確認し、内部リンクをたどってページ一覧を作り、sitemap.xml と robots.txt 用の Sitemap 行を出力する
+  - 除外: 404、別ドメインへのリダイレクト、noindex、canonical が別URL、# やクエリ違い、/wp-admin/ など
+  - 実装: cli/sitemap.ts（clone の取得処理を流用）、bridge に cmd=sitemap を許可（引数は厳しく検査。許可は clone、ZIP 取得、check、sitemap だけ）。Vercel 上では実行できず、手順のみ表示
+  - 取得の手加減: --delay は3秒以上、robots.txt を守る。ページ数の上限は clone（20）とは別に決める（例: 500）。対象は自分の案件サイトに限る
+  - 注意: JS 描画のサイトは Playwright が要る。lastmod は既定で付けない。priority/changefreq は出さない。テスト環境を巡回した場合は、出力時に本番ドメインへ置換するオプションを付ける
+  - J（公開前ヘルスチェック）と同じ巡回結果を使い、sitemap 生成と検査を1回の取得で出す
 
 ## 6. 引き継ぎログ（直近のみ）
 
