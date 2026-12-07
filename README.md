@@ -112,4 +112,4 @@ clone の仕様:
 | --- | --- | --- | --- |
 | 2026-12-07 | Claude | archiver を packer に置き換え（pack.ts + テスト + UI + ZIP出力 + フォルダD&D）。clone CLI、Site Clone 画面、dev 用の橋渡し（cli/bridge.ts）を追加。clone のリンク書き換え（fixRef）を追加。vite.config.ts と lint から clone-out を除外。README を引き継ぎ形式に再構成 | npm run check 通過（5ファイル・26件）。clone は test.medibody.info で9ページ取得、画面実行、ページ間リンクまで確認済み。packer は削除済み。使い方の表示は5ツールとも確認済み。次は §4 の1番 |
 | 2026-12-07 | Claude | clone の結果を画面から ZIP でダウンロードできるようにした（bridge に GET /__reflow/zip、CloneTool にボタン）。使い方の説明に1行追加 | ZIP のダウンロードは目視確認済み（RYOSUKE）。次は §4 の1番 |
-| 2026-12-07 | Claude | GitHub（https://github.com/ryosukemukai23/reflow）に push、Vercel にデプロイ（Vite、npm run build、dist）。REPO とセットアップ手順を実URLに更新 | デプロイ先: https://ここにVercelのURL。git push で自動再デプロイ。npm run build は手元で通過済み。公開URLでの画面確認（5ツール、#clone にボタンが出ないこと）は未記録 |
+| 2026-12-07 | Claude | GitHub（https://github.com/ryosukemukai23/reflow）に push、Vercel にデプロイ（Vite、npm run build、dist）。REPO とセットアップ手順を実URLに更新 | デプロイ先: https://reflow-ashen.vercel.app。git push で自動再デプロイ。npm run build は手元で通過済み。公開URLでの画面確認（5ツール、#clone にボタンが出ないこと）は未記録 |
