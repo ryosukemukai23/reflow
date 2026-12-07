@@ -214,6 +214,16 @@ clone の仕様:
   - 反論: sitemap・スクショは単体ではなく J の一部にする（clone の巡回結果を共有できるのが価値）。フォルダ再編（tools/engines/workers）は、機能が増えて困ってからでよい。処理ロジックを画面から分ける方針は継続（core.ts、diff.ts と同じ）
   - 3つのAIを合わせた優先順: (1) Privacy Scanner (2) J ヘルスチェック (3) T パス形式の一括変換 (4) Data Cleaner (5) Folder Analyzer (6) project-vault
   - 取り入れる指摘: 機能数より、3〜5個を作り込む（大量処理、差分確認、エラー理由の表示、元データを壊さない、再現性、テスト）
+- AB. 公開前セキュリティチェック（未着手・案のみ、動作は未確認）
+  - 範囲: 受け身のチェックのみ（通常の GET で分かる設定ミスの検出）。攻撃の試行（SQLインジェクション、総当たり、脆弱性の悪用）は作らない。ハッキング可能かの判定ではなく、公開前に直す点の一覧
+  - ヘッダー: CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy、Permissions-Policy の有無と弱さ。Server / X-Powered-By のバージョン露出
+  - Cookie・通信: Secure/HttpOnly/SameSite、証明書の期限、http→https、混在コンテンツ
+  - HTML: 外部スクリプトの SRI、target=_blank の rel=noopener、残った console.log・コメント・テストURL、JS/ソースマップ内の秘密情報（Privacy Scanner のルールを流用）
+  - 露出: /.git/、/.env、wp-config.php.bak、debug.log、phpinfo.php、ディレクトリ一覧、.js.map
+  - WordPress: /wp-json/wp/v2/users と ?author=1 のユーザー名露出、xmlrpc.php、readme.html のバージョン露出、?ver= から読める古いプラグイン・テーマの目安、wp-login.php
+  - 出力: 重大/警告/情報に分け、修正例（.htaccess、Vercel の headers 設定など）を添える
+  - 実装: 手元の Node（bridge か CLI、fetch）。ブラウザは CORS でヘッダーを読めない。Vercel 上では手順のみ表示。J と巡回結果を共有。間隔3秒以上、ページ数に上限
+  - 守ること: 対象は自分が管理するサイト、または書面で許可を得たサイトのみ。画面に明記し、実行前に確認チェックを入れる。検出した秘密情報は伏せて表示。「問題なし」は安全の保証ではない旨を表示。外部診断サービスにURLを送る方式は避ける。ZAP/nuclei 等は組み込まず案内に留める
 
 ## 実装可否の判定（2026-12-07・見立てで、実測ではない）
 
