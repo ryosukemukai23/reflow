@@ -104,6 +104,7 @@ clone の仕様:
 - README を触る前は git status --short で未コミットを確認する。壊れたら git restore README.md。
 - VS Code で ~/Alfree 全体を開くとアプリが落ちることがある。案件ごとに code reflow のように開く。
 - npm のコマンドは reflow フォルダの中で実行する（~/Alfree には package.json がない）。
+- コミットの前に npm run check を通す。エディタで開いたファイルにターミナルの文字（npm run dev など）が混ざることがあり、cleanup.test.ts の import 行の先頭に混入して typecheck が落ちたことがある。
 
 ## 6. 引き継ぎログ（直近のみ）
 
