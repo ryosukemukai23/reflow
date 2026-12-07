@@ -207,6 +207,13 @@ clone の仕様:
   - 見送り寄り: media-trim（ffmpeg Wasm が重い。fluent-ffmpeg は保守状況を要確認）、git-release-note（要約は AI が得意）、portfolio-audit（質の評価は AI の領域）
   - 重複: css-var-audit は U のデザイントークン抽出に統合
   - 取り入れる指摘: reflow の核を一文で言えるようにする（ローカル完結で、再現性・速度・機密性を守る、案件の実務ツール）。画面に「ブラウザ完結 / 手元でのみ」のバッジを出す。「送らない＝安全」ではないので、限界の明記と削除ボタンを入れる
+- AA. 他AI（ChatGPT 系）からの候補と判定（2026-12-07・見立てで、実測ではない。ライブラリは名前のみ確認、版とライセンスは未確認）
+  - 一致（Gemini と共通）: Privacy Scanner（最優先）、Data Cleaner（CSV。Excel は ExcelJS が重いので後から）、Text Inspector（検出中心）、PDF Toolkit（後回し）、Media Converter（見送り寄り。FFmpeg.wasm が重い）、Worklog Tracker（project-vault と統合）
+  - 新規: Folder Analyzer（容量、拡張子、SHA-256 の重複検出。ブラウザの File System Access API で作れる可能性あり、要確認。作る）、Document Generator（見積・請求の計算と出力。インボイス・端数処理が重く後回し）
+  - 見送り: Dependency Auditor（npm audit と license-checker を包むだけ）、Build Log Analyzer（ログの貼り付けは AI が得意）
+  - 反論: sitemap・スクショは単体ではなく J の一部にする（clone の巡回結果を共有できるのが価値）。フォルダ再編（tools/engines/workers）は、機能が増えて困ってからでよい。処理ロジックを画面から分ける方針は継続（core.ts、diff.ts と同じ）
+  - 3つのAIを合わせた優先順: (1) Privacy Scanner (2) J ヘルスチェック (3) T パス形式の一括変換 (4) Data Cleaner (5) Folder Analyzer (6) project-vault
+  - 取り入れる指摘: 機能数より、3〜5個を作り込む（大量処理、差分確認、エラー理由の表示、元データを壊さない、再現性、テスト）
 
 ## 実装可否の判定（2026-12-07・見立てで、実測ではない）
 
