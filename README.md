@@ -106,6 +106,18 @@ clone の仕様:
 - コミットの前に npm run check を通す。エディタで開いたファイルにターミナルの文字（npm run dev など）が混ざることがあり、cleanup.test.ts の import 行の先頭に混入して typecheck が落ちたことがある。
 - npm run dev を --host で外部に公開しない。bridge は localhost 以外を拒否する作りで、開発サーバーの脆弱性（vite/esbuild）の前提も変わる。
 
+## 機能候補（未着手・2026-12-07 時点）
+
+- A. CSS/HTML → Tailwind 変換（小さな部品向け。構造セレクタ・擬似要素は手直しが残る）
+- B. 部品一覧（カード、ボタン）。出典URL・取得日・ライセンスのメモ必須。取得間隔は3秒以上、robots.txt を守る
+- C. ビフォー/アフター比較ビュー（cleanup、merge）
+- D. ツール間の受け渡し（clone → fix → cleanup）
+- E. レスポンシブ・プレビュー（375 / 768 / 1280px）
+- F. clone 結果のプレビュー
+- G. 進捗とキャンセル（Web Worker）
+- H. 作業の自動保存・処理履歴（IndexedDB）
+- I. JS → TypeScript 変換（見送り寄り）
+
 ## 6. 引き継ぎログ（直近のみ）
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
