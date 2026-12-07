@@ -1,0 +1,28 @@
+:root {
+  color-scheme: light;
+  --bg: #f0f0f0;
+  --panel: #fff;
+  --ink: #000;
+  --on-ink: #fff;
+  --sub: #555;
+  --line: #ccc;
+  --code: #000;
+  --r: #f00;
+  --g: #00a000;
+  --b: #00f;
+  --focus: #000;
+  --font: "IBM Plex Sans JP", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000;
+  --panel: #0b0b0b;
+  --ink: #fff;
+  --on-ink: #000;
+  --sub: #999;
+  --line: #333;
+  --code: #141414;
+  --g: #0f0;
+  --focus: #fff;
+}
