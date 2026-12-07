@@ -74,14 +74,14 @@ clone の仕様:
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
 - 画面の目視確認は、使い方の表示（5ツール）と clone の動作、responsive-fix の起動のみ。cleanup・resize・merge の機能本体の動作確認は未了。
 - rfix CLI の実機テストは未確認。
-- npm audit で脆弱性 6件（critical 2件）の表示あり。内容は未確認。
+- npm audit は6件（moderate 3、high 1、critical 2）。すべて開発ツール（vitest、vite、esbuild、tinypool）の依存で、npm audit --omit=dev は0件。本番のコードには影響しない。直すには vitest 2→5、vite 5→8 のメジャー更新が要るため、今は見送り（2026-12-07 判断）。
 
 ## 4. 次にやること（上から順）
 
 1. [ ] clone の改善: srcset、インライン style の url()。
 2. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
 3. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
-4. [ ] npm audit の確認（npm audit fix --force は破壊的変更を含むので実行しない）。
+4. [ ] 開発ツールの更新を検討（vitest 2→5、vite 5→8。破壊的変更あり）。別ブランチで npm run check と npm run dev、clone の画面実行を確認してから入れる。npm audit fix --force は使わない。
 5. [ ] src/app/App.tsx の REPO を自分のURLに変更、GitHub Pages デプロイ。
 
 ## 5. 落とし穴
@@ -105,6 +105,7 @@ clone の仕様:
 - VS Code で ~/Alfree 全体を開くとアプリが落ちることがある。案件ごとに code reflow のように開く。
 - npm のコマンドは reflow フォルダの中で実行する（~/Alfree には package.json がない）。
 - コミットの前に npm run check を通す。エディタで開いたファイルにターミナルの文字（npm run dev など）が混ざることがあり、cleanup.test.ts の import 行の先頭に混入して typecheck が落ちたことがある。
+- npm run dev を --host で外部に公開しない。bridge は localhost 以外を拒否する作りで、開発サーバーの脆弱性（vite/esbuild）の前提も変わる。
 
 ## 6. 引き継ぎログ（直近のみ）
 
