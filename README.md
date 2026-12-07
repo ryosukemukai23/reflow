@@ -72,7 +72,7 @@ clone の仕様:
 - clone: CLI で example.com と https://test.medibody.info/（9ページ・219アセット）を取得して確認済み。画面の「ローカルで実行」から1ページ・9ページの実行と [exit 0] まで確認済み。保存した9ページ同士のリンク（page_N.html）と、未保存ページの絶対URL化は、ブラウザで動作確認済み（RYOSUKE の目視）。
 - clone の未対応: srcset、インライン style の url()。元のJSが残るサイトは、開いたときに表示が崩れることがある。画面からの ZIP ダウンロードは無い（clone-out/ を直接開く）。
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
-- 画面の目視確認は responsive-fix・packer・clone のみ。他ツールは未確認。
+- 画面の目視確認は responsive-fix・clone のみ。他ツールは未確認。
 - rfix CLI の実機テストは未確認。
 - npm audit で脆弱性 6件（critical 2件）の表示あり。内容は未確認。
 
