@@ -1,71 +1,89 @@
 # Reflow
 
-各画面幅でレイアウト崩れを検出し、CSSを生成して再検証するツール。サーバーレスのWeb UI（React + TypeScript）と、実ブラウザ検証用CLI（Playwright）の2系統。
+人間・全AI共通の引き継ぎ正本です。作業終了時は §3「現状」・§4「次にやること」・§6「引き継ぎログ」を更新してください。終わった項目は追記せず削除し、常に最新だけを残します。
 
-## 機能
+最終更新: 2026-12-07 / 更新者: Claude
 
-| ツール             | 内容                                                                                                                         |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Responsive Fix     | 5幅で横スクロール・はみ出し要素・小さい文字/タップ領域を検出 → CSS生成 → 再検証（最大3回）、修正前後プレビュー、git diff表示 |
-| CSS クリーンアップ | HTML/JSで使われていないセレクタ・画像・JSファイルを検出。`@media` を保持したまま整形、SCSS（`@use`）へ分割しZIP出力          |
-| 画像リサイズ       | フォルダ/複数画像を一括リサイズ・形式変換してZIP出力（ブラウザ内完結）                                                       |
-| コード差分         | 行単位LCS差分                                                                                                                |
-| Site Archiver      | 自分のサイトを低速保存するPuppeteerスクリプトを生成                                                                          |
+## 0. 最初にやること
 
-## セットアップ
+1. この README を全文読む
+2. cd ~/Alfree/reflow && find src cli -maxdepth 3 | sort で実ファイルを確認し、README との差分があれば直す。git log --oneline -10 と git status --short で直近の変更と未コミットも確認する
+3. §4「次にやること」の一番上から着手する
+4. 経緯が不明なら RYOSUKE に聞く（推測で進めない）
 
-```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run check      # typecheck + lint + test
-npm run build      # dist/ (GitHub Pagesは .github/workflows/pages.yml で自動デプロイ)
-```
+引き継ぎ時の最初のメッセージ:
 
-`src/app/App.tsx` の `REPO` を自分のURLに変更する。
+> reflow の続きをお願いします。README.md を全文読み、実ファイルとの差分を修正し、§4 の一番上から着手してください。作業後は README.md の §3・§4・§6 を更新し、git add -A && git commit -m "<内容>" まで行ってください。
 
-## ディレクトリ
+## 1. 前提・ルール
 
-```
-src/
-  app/          シェル・ツール登録(tools.ts)・テーマ
-  components/   共通UI
-  lib/          download / dropzone / format
-  styles/       tokens.css(白黒+RGB・ダーク) / app.css
-  features/<tool>/  ロジック(純粋関数+テスト) と *Tool.tsx
-cli/rfix.ts     CLI。検出・修正ロジックは features/responsive-fix を共有
-```
+- 対象: ~/Alfree/reflow（旧 responsive-auto-fix。Vite + React + TypeScript、サーバーレス）。
+- 方針: Web UI はブラウザ内で完結させる。他サイトの取得（CORS）はブラウザでは不可。外部URLの検証・保存は CLI（Playwright）に任せる。
+- 配色: 白黒 + RGB のみ（src/styles/tokens.css）。ダークモード対応。
+- Bot検知回避・UA偽装・Cookie取得は実装しない。
+- クライアント案件のコードをこのリポジトリに入れない。
+- 作業ルール:
+  - 確定（実行して確認済み）と未確認を混ぜない。未確認なのに「完了」と言わない。
+  - 編集前に実ファイルを確認する。推測で既存コードを書き換えない。
+  - ファイルは全文で出す。ターミナル用コマンドはコピペできる形で、コメントを付けない（zsh で command not found: # になる）。
+  - 区切りごとに git add -A && git commit。変更前のバックアップは Git で代替する。
+  - 変更後は npm run check（型チェック + lint + テスト）を通す。
 
-- ロジックはUIから分離した純粋関数にし、`*.test.ts` で検証する。
-- 検査関数は `inspect.page.js` に1か所だけ定義。ブラウザ(iframe)とPlaywrightが同じソースを評価する（import禁止の自己完結関数）。
-- ツール追加: `features/<name>/` を作り、`app/tools.ts` に1行足す（遅延ロード）。
+### コマンド
 
-## CLI
+- 開発: npm run dev（5173。使用中なら自動で 5174 など）
+- 検査: npm run check
+- ビルド: npm run build
+- CLI: npx playwright install chromium のあと npm run rfix -- <file.html または URL> --json
+- CLI の終了コード: 0 問題なし、1 問題が残った、2 実行エラー。出力は rfix-out/fix.css と rfix-out/report.json。
 
-```bash
-npx playwright install chromium
-npm run rfix -- <file.html|URL> [--widths 1440,1024,768,480,375] [--out rfix-out] [--rounds 3] [--screens] [--write] [--json]
-```
+## 2. 構成
 
-| オプション  | 内容                                                                                  |
-| ----------- | ------------------------------------------------------------------------------------- |
-| `--write`   | ローカルHTMLに viewport meta と `<style id="rfix">` を書き込む（`<file>.bak` を作成） |
-| `--json`    | 標準出力にJSONのみ出す                                                                |
-| `--screens` | `rfix-out/before-<w>.png` / `after-<w>.png` を保存                                    |
+- src/app/: シェル、ツール登録（tools.ts。追加は1行）、テーマ
+- src/components/: 共通UI（CodeBlock, Field など）
+- src/lib/: download / dropzone / format
+- src/styles/: tokens.css、app.css
+- src/features/<tool>/: ロジック（純粋関数 + *.test.ts）と *Tool.tsx
+- cli/rfix.ts: CLI。検出・修正ロジックは features/responsive-fix と共有
 
-終了コード: `0` 問題なし/修正完了、`1` 問題が残った、`2` 実行エラー。出力: `rfix-out/fix.css`, `rfix-out/report.json`。
+ツール一覧:
 
-## AIエージェント向け手順
+- responsive-fix: 5幅で崩れを検出、CSS生成、再検証
+- cleanup: 未使用CSS/画像/JSの検出、SCSS分割
+- resize: 画像の一括リサイズ
+- merge: 行単位LCS差分
+- packer: HTML + CSS/JS/画像を単一HTMLへ（旧 archiver。2026-12-07 に置き換え）
 
-1. `npm install && npx playwright install chromium`
-2. `npm run rfix -- <対象.html> --json` を実行し、結果JSONを読む
-3. `issuesAfter` が 0 なら `--write` 付きで再実行して適用
-4. `issuesAfter` > 0 なら `remaining[幅].overflowing[]`（`s`=CSSセレクタ、`kind`=media/table/flex/box）を見て対象のCSSを直接修正し、手順2へ
-5. デザインは変更しない。最大3往復で終了し、残件を報告
+## 3. 現状
 
-JSONの主なキー: `issuesBefore` `issuesAfter` `viewportMetaMissing` `steps[{round,before,after}]` `remaining{幅:{horizontalScroll,overflowing[]}}` `written`
+- 2026-12-07: packer を新規作成（pack.ts、pack.test.ts、PackerTool.tsx）。archiver は削除済み。npm run check の結果は未確認。
+- 画面の目視確認は、dev で responsive-fix と packer の起動のみ（他ツールは未確認）。
+- CLI の実機テストは未確認。
+- npm audit で脆弱性 6件（critical 2件）の表示あり。内容は未確認。
 
-## 制限
+## 4. 次にやること（上から順）
 
-- Web UIは `<style>` 内CSSのみ評価（外部リソース不可）。実サイトはCLI。
-- ルールベース。生成CSSは必ず目視確認する。
-- Site Archiver はHTMLのみ保存。Bot検知回避・Cookie取得・UA偽装は含まない。権限のあるサイトにだけ使うこと。
+1. [ ] npm run check の結果確認。型エラーがあれば packer を直す。
+2. [ ] packer をブラウザで実動作確認（フォルダ選択、警告表示）。
+3. [ ] packer の ZIP 出力（lib/download の中身を確認してから実装）。
+4. [ ] packer に cleanup（未使用CSS削除）を通すオプションを追加。
+5. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
+6. [ ] xterm.js の仮想ターミナルパネル（pack / clean / resize コマンドで既存ロジックを呼ぶ）。
+7. [ ] npm audit の確認（npm audit fix --force は破壊的変更を含むので実行しない）。
+8. [ ] src/app/App.tsx の REPO を自分のURLに変更、GitHub Pages デプロイ。
+
+## 5. 落とし穴
+
+- ブラウザは他サイトのHTMLをCORSで読めない。外部URLの取得を Web UI に入れない。
+- Playwright / Puppeteer はブラウザ内で動かない。CLI 側に置く。
+- 検査関数は inspect.page.js に1か所だけ定義し、iframe と Playwright が同じソースを評価する（import 禁止の自己完結関数）。
+- Web UI の iframe 検証は sandbox でスクリプトを実行しない。外部CSS・JSは読み込まれない。
+- ターミナルに cat > を含む行を途中から貼ると、ファイルが壊れる。README を触る前は git status --short で未コミットを確認する。壊れたら git restore README.md。
+- VS Code で ~/Alfree 全体を開くとアプリが落ちることがある。案件ごとに code reflow のように開く。
+- npm のコマンドは reflow フォルダの中で実行する（~/Alfree には package.json がない）。
+
+## 6. 引き継ぎログ（直近のみ）
+
+| 日付 | 担当AI | やったこと | 次の担当への申し送り |
+| --- | --- | --- | --- |
+| 2026-12-07 | Claude | responsive-auto-fix を Reflow に改名。archiver を packer に置き換え（pack.ts + テスト + UI）。README を引き継ぎ形式に再構成 | npm run check の結果と packer の目視は未確認。次は ZIP 出力 |
