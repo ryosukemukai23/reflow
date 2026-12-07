@@ -7,7 +7,7 @@ import {
   extractClassesFromHtml,
   isSelectorUsed,
 } from "./analyze";
-import { parseCss, stringifyCss } from "./css";
+npm run devimport { parseCss, stringifyCss } from "./css";
 import { categorizeSelector, toScssFiles } from "./scss";
 
 const ctx = (html: string, whitelist: string[] = []) => ({

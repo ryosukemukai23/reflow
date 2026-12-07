@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CodeBlock, Field } from "@/components/ui";
+import { downloadBlob } from "@/lib/download";
 import { cloneCommand, validateClone, type CloneOptions } from "./command";
 
 const SETUP = `git clone <このリポジトリのURL>
@@ -14,6 +15,7 @@ export default function CloneTool() {
   const [log, setLog] = useState("");
   const [running, setRunning] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const [saved, setSaved] = useState("");
 
   useEffect(() => {
     fetch("/__reflow/ping", { headers: { "x-reflow": "1" } })
@@ -27,8 +29,11 @@ export default function CloneTool() {
 
   async function run() {
     const ctrl = new AbortController();
+    const name = opts.name;
+    let out = "";
     abort.current = ctrl;
     setLog("");
+    setSaved("");
     setRunning(true);
     try {
       const res = await fetch("/__reflow/run", {
@@ -42,13 +47,30 @@ export default function CloneTool() {
       const dec = new TextDecoder();
       for (;;) {
         const { done, value } = await reader.read();
-        if (done) break;
-        setLog((l) => l + dec.decode(value, { stream: true }));
+        if (done) {
+          if (out.includes("[exit 0]")) setSaved(name);
+          break;
+        }
+        const chunk = dec.decode(value, { stream: true });
+        out += chunk;
+        setLog((l) => l + chunk);
       }
     } catch (e) {
       if ((e as Error).name !== "AbortError") setLog((l) => l + "\n[error] " + (e as Error).message);
     } finally {
       setRunning(false);
+    }
+  }
+
+  async function downloadZip() {
+    try {
+      const res = await fetch("/__reflow/zip?name=" + encodeURIComponent(saved), {
+        headers: { "x-reflow": "1" },
+      });
+      if (!res.ok) throw new Error(await res.text());
+      downloadBlob(saved + ".zip", await res.blob());
+    } catch (e) {
+      setLog((l) => l + "\n[error] " + (e as Error).message);
     }
   }
 
@@ -101,6 +123,9 @@ export default function CloneTool() {
             </button>
             <button type="button" disabled={!running} onClick={() => abort.current?.abort()}>
               停止
+            </button>
+            <button type="button" disabled={!saved || running} onClick={() => void downloadZip()}>
+              ZIPをダウンロード
             </button>
           </>
         ) : (

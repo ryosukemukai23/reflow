@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import JSZip from "jszip";
 import type { Plugin } from "vite";
 
 interface RunBody {
@@ -84,6 +86,14 @@ export function reflowBridge(): Plugin {
       server.middlewares.use("/__reflow", (req, res) => {
         if (!trusted(req)) return text(res, 403, "forbidden");
         if (req.method === "GET" && req.url === "/ping") return text(res, 200, "reflow-bridge");
+        const u = new URL(req.url ?? "/", "http://localhost");
+        if (req.method === "GET" && u.pathname === "/zip") {
+          if (running) return text(res, 409, "実行中です");
+          const name = u.searchParams.get("name") ?? "";
+          if (!NAME_RE.test(name)) return text(res, 400, "不正な名前です");
+          void sendZip(res, name);
+          return;
+        }
         if (req.method !== "POST" || req.url !== "/run") return text(res, 404, "not found");
         if (running) return text(res, 409, "別の実行が進行中です");
         readBody(req)
@@ -113,4 +123,44 @@ export function reflowBridge(): Plugin {
       });
     },
   };
+}
+
+const NAME_RE = /^\w[\w-]{0,39}$/;
+const MAX_ZIP_BYTES = 300_000_000;
+
+async function addDir(zip: JSZip, dir: string, prefix: string, total: { bytes: number }): Promise<void> {
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    const rel = prefix ? prefix + "/" + e.name : e.name;
+    if (e.isDirectory()) {
+      await addDir(zip, full, rel, total);
+    } else if (e.isFile()) {
+      const data = await readFile(full);
+      total.bytes += data.length;
+      if (total.bytes > MAX_ZIP_BYTES) throw new Error("too large");
+      zip.file(rel, data);
+    }
+  }
+}
+
+async function sendZip(res: ServerResponse, name: string): Promise<void> {
+  const dir = path.join(process.cwd(), "clone-out", name);
+  try {
+    if (!(await stat(dir)).isDirectory()) return text(res, 404, "not found");
+  } catch {
+    return text(res, 404, "not found");
+  }
+  try {
+    const zip = new JSZip();
+    await addDir(zip, dir, "", { bytes: 0 });
+    const buf = await zip.generateAsync({ type: "nodebuffer" });
+    res.writeHead(200, {
+      "content-type": "application/zip",
+      "cache-control": "no-store",
+      "content-length": String(buf.length),
+    });
+    res.end(buf);
+  } catch (e) {
+    text(res, (e as Error).message === "too large" ? 413 : 500, "zip failed");
+  }
 }

@@ -48,7 +48,7 @@
 - src/features/<tool>/: ロジック（純粋関数 + *.test.ts）と *Tool.tsx
 - cli/rfix.ts: 検査 CLI。検出・修正ロジックは features/responsive-fix と共有
 - cli/clone.ts: URL保存 CLI（Playwright）
-- cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping と /__reflow/run を足し、Web 画面から clone をローカル実行する
+- cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping、/__reflow/run（clone の実行）、GET /__reflow/zip?name=<保存名>（clone-out/<保存名>/ を ZIP で返す）を足す。Web 画面から clone をローカル実行し、結果を ZIP で受け取る
 
 ツール一覧:
 
@@ -70,7 +70,7 @@ clone の仕様:
 
 - 2026-12-07: packer を削除（不要になったため）。各ツールの上に「使い方」を表示（usage.ts、Usage.tsx、tools.ts）。使い方の表示は5ツールとも目視確認済み（RYOSUKE）。npm run check 通過。
 - clone: CLI で example.com と https://test.medibody.info/（9ページ・219アセット）を取得して確認済み。画面の「ローカルで実行」から1ページ・9ページの実行と [exit 0] まで確認済み。保存した9ページ同士のリンク（page_N.html）と、未保存ページの絶対URL化は、ブラウザで動作確認済み（RYOSUKE の目視）。
-- clone の未対応: srcset、インライン style の url()。元のJSが残るサイトは、開いたときに表示が崩れることがある。画面からの ZIP ダウンロードは無い（clone-out/ を直接開く）。
+- clone の未対応: srcset、インライン style の url()。元のJSが残るサイトは、開いたときに表示が崩れることがある。画面からの ZIP ダウンロードは実装済みで、保存と中身を目視確認済み（RYOSUKE）。ZIP の上限は約300MB。
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
 - 画面の目視確認は、使い方の表示（5ツール）と clone の動作、responsive-fix の起動のみ。cleanup・resize・merge の機能本体の動作確認は未了。
 - rfix CLI の実機テストは未確認。
@@ -78,7 +78,7 @@ clone の仕様:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] clone の改善: srcset、インライン style の url()、画面からの ZIP ダウンロード（bridge に clone-out/<名前> を返す口を足す。§5 の方針を守る）。
+1. [ ] clone の改善: srcset、インライン style の url()。
 2. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
 3. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
 4. [ ] npm audit の確認（npm audit fix --force は破壊的変更を含むので実行しない）。
@@ -90,7 +90,7 @@ clone の仕様:
 - Playwright / Puppeteer はブラウザ内で動かない。CLI 側に置く。
 - 検査関数は inspect.page.js に1か所だけ定義し、iframe と Playwright が同じソースを評価する（import 禁止の自己完結関数）。
 - Web UI の iframe 検証は sandbox でスクリプトを実行しない。外部CSS・JSは読み込まれない。
-- cli/bridge.ts は任意コマンド実行の口にしない。許可は clone のみ。引数は検証して spawn の配列で渡す（shell 不使用）。保存先は clone-out/<英数字> に固定。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
+- cli/bridge.ts は任意コマンド実行の口にしない。許可は clone の実行と、clone-out/<英数字> の ZIP 取得だけ（名前は /^\w[\w-]{0,39}$/ で検査し、.. や / は通さない）。引数は検証して spawn の配列で渡す（shell 不使用）。保存先は clone-out/<英数字> に固定。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
 - bridge は dev サーバー専用（apply: serve）。ビルド後・Pages には含まれない。Pages では実行ボタンが出ず、コマンドと手順だけが表示される。
 - Vite が clone-out/ を監視すると、保存のたびにページがリロードされる。vite.config.ts の server.watch.ignored を外さない。
 - clone-out/ は ESLint の対象外にする（package.json の lint に --ignore-pattern 'clone-out/**'）。保存したサイトの minify 済み JS で数千件のエラーが出て npm run check が落ちた。
@@ -110,3 +110,4 @@ clone の仕様:
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
 | 2026-12-07 | Claude | archiver を packer に置き換え（pack.ts + テスト + UI + ZIP出力 + フォルダD&D）。clone CLI、Site Clone 画面、dev 用の橋渡し（cli/bridge.ts）を追加。clone のリンク書き換え（fixRef）を追加。vite.config.ts と lint から clone-out を除外。README を引き継ぎ形式に再構成 | npm run check 通過（5ファイル・26件）。clone は test.medibody.info で9ページ取得、画面実行、ページ間リンクまで確認済み。packer は削除済み。使い方の表示は5ツールとも確認済み。次は §4 の1番 |
+| 2026-12-07 | Claude | clone の結果を画面から ZIP でダウンロードできるようにした（bridge に GET /__reflow/zip、CloneTool にボタン）。使い方の説明に1行追加 | ZIP のダウンロードは目視確認済み（RYOSUKE）。次は §4 の1番 |
