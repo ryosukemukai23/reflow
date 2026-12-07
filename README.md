@@ -157,6 +157,12 @@ clone の仕様:
   - 公開前: OGP 画像の一括生成、favicon 一式の生成、リダイレクト表（.htaccess 等）の生成、全ページの title/description/h1 の一覧
   - 優先案: (1) WebP 変換 + srcset 書き出し (2) パスの一括置換 (3) メタ情報の一覧 (4) リダイレクト表
   - 価値の基準: ルールが決まっていて、対象が多く、結果が毎回同じ作業
+- T. パス形式の一括変換（未着手・案のみ、動作は未確認）
+  - 3種類: 相対（../assets/a.png）、ルート相対（/assets/a.png）、絶対URL（https://example.com/assets/a.png）から1つ選び、プロジェクト（フォルダ/ZIP）単位で全ファイルを書き換える。絶対を選ぶときはドメインを入力
+  - 対象: HTML（href、src、srcset、poster、action、link、og:image）、CSS（url()、@import）。JS 内の文字列は既定で対象外（オプション）
+  - 方式: フォルダ全体を読み込み、ファイルの位置から ../ の数を計算して変換。差分と件数を表示し、確認後に ZIP へ出力。clone の fixRef を土台にできる
+  - 注意: 外部URL（CDN、Google Fonts）は変換しない。自分のドメインの絶対URLだけを対象にする。index.html の扱い（/about/ か /about/index.html か）を選べる。#、クエリは保つ。<base> タグを検出したら警告
+  - 用途: テストURL→本番URLの置換（公開前の事故防止）、ドメイン変更、フォルダ移動。S の「パスの一括置換」は、この T に統合する
 
 ## 6. 引き継ぎログ（直近のみ）
 
