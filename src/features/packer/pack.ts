@@ -116,3 +116,11 @@ export function inlineHtml(html: string, fileList: PackFile[], baseDir = ""): Pa
 
   return { html: out, inlined, warnings };
 }
+
+/** 全パスが同じ最上位フォルダ配下なら、その "フォルダ名/" を返す。違えば空文字 */
+export function commonRoot(paths: string[]): string {
+  if (!paths.length) return "";
+  const first = paths[0].split("/")[0];
+  const all = paths.every((p) => p.includes("/") && p.split("/")[0] === first);
+  return all ? first + "/" : "";
+}

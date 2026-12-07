@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inlineHtml, resolvePath } from "./pack";
+import { commonRoot, inlineHtml, resolvePath } from "./pack";
 
 describe("resolvePath", () => {
   it("相対パスを解決する", () => {
@@ -39,5 +39,16 @@ describe("inlineHtml", () => {
     );
     expect(r.warnings.length).toBe(2);
     expect(r.html).toContain("https://cdn.x.com/a.js");
+  });
+});
+
+describe("commonRoot", () => {
+  it("共通の最上位フォルダを返す", () => {
+    expect(commonRoot(["site/index.html", "site/css/a.css"])).toBe("site/");
+  });
+  it("共通でなければ空文字", () => {
+    expect(commonRoot(["index.html", "a.css"])).toBe("");
+    expect(commonRoot(["a/x.html", "b/y.css"])).toBe("");
+    expect(commonRoot([])).toBe("");
   });
 });
