@@ -195,6 +195,11 @@ clone の仕様:
   - ブラウザ内（Vercel 上でも動く）: SVGO、jSquash（WebP/AVIF）、Monaco/CodeMirror（差分表示）、Prettier standalone、lightningcss WASM、PostCSS/acorn/Babel（AST 書き換え）、fflate
   - 重いもの: harfbuzzjs/subset-font（日本語フォントのサブセット）、Transformers.js（深度推定）、Tesseract.js（OCR）、Crawlee（巡回）、WebContainers（商用条件を確認）
   - 採用基準: Node 専用は devDependencies（npm audit --omit=dev を0件に保つ）。ブラウザ内は遅延読み込み。ライセンスは商用可（MIT、Apache-2.0 等）。npm audit fix --force は使わない
+- Y. ダミー画像の作成とURL（未着手・案のみ、動作は未確認）
+  - 作成: 幅・高さ・背景色・文字色・テキスト・形式（SVG/PNG/WebP）を指定。ブラウザ内で生成（SVG は文字列、PNG/WebP は Canvas の toBlob）。複数サイズの一括生成を ZIP で出力（dummy-600x400.png 形式）。srcset 用の同比率の複数サイズにも対応
+  - URL の出し方: (1) 外部サービス形式（placehold.co 等）のURLと img タグを出す。手軽だが外部依存で、本番に残る事故に注意 (2) 画像ファイルを作り、相対パスの img タグを出す。パス形式は T で選べる。案件向きで最優先 (3) 自前のサーバーレス関数（api/ph/600x400.svg）で配信。公開URLで誰でも使える口になるため、サイズと文字数の上限を検査し、無料枠に注意。後回し
+  - 連携: J（ヘルスチェック）に、ダミー画像サービスのドメイン（placehold.co 等）が本番に残っていないか検出する項目を足す
+  - 注意: 日本語テキストは端末のフォントで描かれる。背景は単色/グラデーションのみ（他社の画像は使わない）
 
 ## 6. 引き継ぎログ（直近のみ）
 
