@@ -3,7 +3,7 @@ import { CodeBlock, Field } from "@/components/ui";
 import { downloadBlob } from "@/lib/download";
 import { cloneCommand, validateClone, type CloneOptions } from "./command";
 
-const SETUP = `git clone <このリポジトリのURL>
+const SETUP = `git clone https://github.com/ryosukemukai23/reflow.git
 cd reflow
 npm install
 npx playwright install chromium

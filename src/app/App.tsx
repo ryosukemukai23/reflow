@@ -3,7 +3,7 @@ import { TOOLS } from "./tools";
 import { useTheme } from "./useTheme";
 import { Button } from "@/components/ui";
 
-const REPO = "https://github.com/your-name/reflow"; // ← 自分のURLに変更
+const REPO = "https://github.com/ryosukemukai23/reflow";
 const fromHash = () => TOOLS.find((t) => t.id === location.hash.slice(1)) ?? TOOLS[0]!;
 
 export default function App() {

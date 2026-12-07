@@ -82,7 +82,7 @@ clone の仕様:
 2. [ ] ZIP 読み込み（responsive-fix の入力に使う）。
 3. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
 4. [ ] 開発ツールの更新を検討（vitest 2→5、vite 5→8。破壊的変更あり）。別ブランチで npm run check と npm run dev、clone の画面実行を確認してから入れる。npm audit fix --force は使わない。
-5. [ ] src/app/App.tsx の REPO を自分のURLに変更、GitHub Pages デプロイ。
+5. [ ] Vercel にデプロイ（リポジトリ https://github.com/ryosukemukai23/reflow を Import。Framework は Vite、Build Command は npm run build、Output は dist）。デプロイ後、#clone で「ローカルで実行」ボタンが出ず、コマンドと手順だけが表示されることを確認する。
 
 ## 5. 落とし穴
 
