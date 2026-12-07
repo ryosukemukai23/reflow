@@ -128,6 +128,11 @@ clone の仕様:
   - 依存: playwright は devDependencies にし、本番ビルドに入れない。追加後は npm audit --omit=dev が0件のままか確認する。npm audit fix --force は使わない
   - 取得の手加減: --delay は3秒以上を維持し、robots.txt を守る。対象は自分の案件サイトに限る
   - 最初に作る範囲: (1) リンク切れ・読み込み失敗 (2) noindex とテストURLの残り (3) 横スクロール検出（3幅）
+- K. vanilla JS → jQuery 変換（未着手・設計案のみ、動作は未確認）
+  - 方式: acorn か @babel/parser で AST にし、対応表（querySelector→$、addEventListener→.on、classList→addClass 等）に当てはまる箇所だけ書き換える。当てはまらない箇所は元のまま残して一覧で出す
+  - 難所: 要素と jQuery オブジェクトの型の違い、querySelectorAll の forEach→.each、アロー関数の this、async/await（残す）
+  - WordPress 向け: 出力を (function($){ ... })(jQuery); で包む（noConflict 対応）
+  - 逆方向（jQuery → vanilla JS）も、同じ対応表を逆に引いて作れる
 
 ## 6. 引き継ぎログ（直近のみ）
 
