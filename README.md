@@ -68,11 +68,11 @@ clone の仕様:
 
 ## 3. 現状
 
-- 2026-12-07: packer を削除（不要になったため）。各ツールの上に「使い方」を表示（usage.ts、Usage.tsx、tools.ts）。clone 以外の文言は README の機能説明から書いたもので、画面との照合は未了。npm run check 通過。
+- 2026-12-07: packer を削除（不要になったため）。各ツールの上に「使い方」を表示（usage.ts、Usage.tsx、tools.ts）。使い方の表示は5ツールとも目視確認済み（RYOSUKE）。npm run check 通過。
 - clone: CLI で example.com と https://test.medibody.info/（9ページ・219アセット）を取得して確認済み。画面の「ローカルで実行」から1ページ・9ページの実行と [exit 0] まで確認済み。保存した9ページ同士のリンク（page_N.html）と、未保存ページの絶対URL化は、ブラウザで動作確認済み（RYOSUKE の目視）。
 - clone の未対応: srcset、インライン style の url()。元のJSが残るサイトは、開いたときに表示が崩れることがある。画面からの ZIP ダウンロードは無い（clone-out/ を直接開く）。
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
-- 画面の目視確認は responsive-fix・clone のみ。他ツールは未確認。
+- 画面の目視確認は、使い方の表示（5ツール）と clone の動作、responsive-fix の起動のみ。cleanup・resize・merge の機能本体の動作確認は未了。
 - rfix CLI の実機テストは未確認。
 - npm audit で脆弱性 6件（critical 2件）の表示あり。内容は未確認。
 
@@ -109,4 +109,4 @@ clone の仕様:
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
-| 2026-12-07 | Claude | archiver を packer に置き換え（pack.ts + テスト + UI + ZIP出力 + フォルダD&D）。clone CLI、Site Clone 画面、dev 用の橋渡し（cli/bridge.ts）を追加。clone のリンク書き換え（fixRef）を追加。vite.config.ts と lint から clone-out を除外。README を引き継ぎ形式に再構成 | npm run check 通過（32件）。clone は test.medibody.info で9ページ取得、画面実行、ページ間リンクまで確認済み。packer は削除済み。使い方の文言（clone 以外）は画面と未照合。次は §4 の1番 |
+| 2026-12-07 | Claude | archiver を packer に置き換え（pack.ts + テスト + UI + ZIP出力 + フォルダD&D）。clone CLI、Site Clone 画面、dev 用の橋渡し（cli/bridge.ts）を追加。clone のリンク書き換え（fixRef）を追加。vite.config.ts と lint から clone-out を除外。README を引き継ぎ形式に再構成 | npm run check 通過（32件）。clone は test.medibody.info で9ページ取得、画面実行、ページ間リンクまで確認済み。packer は削除済み。使い方の表示は5ツールとも確認済み。次は §4 の1番 |
