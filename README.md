@@ -108,7 +108,7 @@ clone の仕様:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] J の続き: sitemap（R）。AB セキュリティチェックは別に着手する。check で /record/ の 404 が出た件（test.medibody.info。未公開ページか、直す対象か）は RYOSUKE の判断待ち。
+1. [ ] J の続き: sitemap（R）。AB セキュリティチェックは別に着手する。
 2. [ ] clone の改善: srcset、インライン style の url()。
 3. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
 4. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
