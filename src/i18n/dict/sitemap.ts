@@ -22,7 +22,7 @@ export const ja = {
   "sitemap.noBridge.step2":
     "上のコマンドをコピーして、ターミナルで reflow フォルダの中（cd reflow）から実行します。",
   "sitemap.noBridge.step3":
-    "結果はターミナルに表示されます。",
+    "結果はターミナルに表示され、reflow フォルダの sitemap-out/ に sitemap.xml・robots-line.txt・report.json が保存されます。",
   "sitemap.noBridge.devHint":
     "かんたんな方法：手順の最後の npm run dev を実行して、表示されたURLをブラウザで開くと、この画面の「ローカルで実行」ボタンから直接実行でき、結果もこの画面に出ます。",
   "sitemap.setupTitle": "ローカル実行の手順（初回のみ）",
@@ -85,7 +85,7 @@ export const en: Record<keyof typeof ja, string> = {
   "sitemap.noBridge.step2":
     "Copy the command above and run it in a terminal from inside the reflow folder (cd reflow).",
   "sitemap.noBridge.step3":
-    "The result is shown in the terminal.",
+    "The result is shown in the terminal, and sitemap.xml, robots-line.txt and report.json are saved under sitemap-out/ in the reflow folder.",
   "sitemap.noBridge.devHint":
     "Easier way: run npm run dev, the last step, and open the URL it shows in your browser. You can then run it from the Run locally button, and the result appears on this screen.",
   "sitemap.setupTitle": "Steps to run locally (first time only)",
