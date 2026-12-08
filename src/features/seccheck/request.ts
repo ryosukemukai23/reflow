@@ -550,6 +550,20 @@ function requestOnce(
   });
 }
 
+/**
+ * 同じホスト名で、http から https への切り替えか（どちらも標準のポート）。
+ * これ以外の別オリジンへのリダイレクトは拒否する。
+ */
+export function isHttpsUpgrade(from: URL, to: URL): boolean {
+  return (
+    from.protocol === "http:" &&
+    to.protocol === "https:" &&
+    from.hostname === to.hostname &&
+    from.port === "" &&
+    to.port === ""
+  );
+}
+
 export async function requestSafe(
   input: string | URL,
   options: SafeRequestOptions = {},
@@ -582,7 +596,7 @@ export async function requestSafe(
   const deadlineAt = Date.now() + timeoutMs;
 
   let currentUrl = validateHttpUrl(input);
-  const initialOrigin = currentUrl.origin;
+  let allowedOrigin = currentUrl.origin;
 
   for (
     let redirectCount = 0;
@@ -637,10 +651,15 @@ export async function requestSafe(
       );
     }
 
-    if (nextUrl.origin !== initialOrigin) {
-      throw new Error(
-        "別オリジンへのリダイレクトは許可されていません。",
-      );
+    if (nextUrl.origin !== allowedOrigin) {
+      if (!isHttpsUpgrade(currentUrl, nextUrl)) {
+        throw new Error(
+          "別オリジンへのリダイレクトは許可されていません。",
+        );
+      }
+
+      // 同じホスト名で http から https への切り替えだけ許可する。
+      allowedOrigin = nextUrl.origin;
     }
 
     currentUrl = nextUrl;

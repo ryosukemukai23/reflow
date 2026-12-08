@@ -76,12 +76,12 @@ path-convert の未完了作業:
 - path-convert: 統合処理・画面動作は未確認
 - sitemap: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap
 - check: 実際の切断での再試行、本番サイトでの誤検出
-- seccheck: IPv6 で接続するサイト、リダイレクトするサイト、robots.txt で禁止されたサイト、遅いサーバーでのタイムアウトは実機で未確認
+- seccheck: IPv6 で接続するサイト、robots.txt で一部を禁止しているサイト、遅いサーバーでのタイムアウトは実機で未確認
 - npm audit 6件は開発ツールのみ（--omit=dev は0件）。vitest・vite の更新は見送り中
 
 ## 4. 次にやること（上から順）
 
-1. [ ] seccheck の実機確認を広げる（自分の案件サイトで、リダイレクト・robots.txt の禁止・IPv6 のサイト）。結果を見て、bridge と画面を作るか決める（§5 の方針に従う）
+1. [ ] seccheck の実機確認を広げる（自分の案件サイトで、robots.txt で一部を禁止しているサイト・IPv6 のサイト）。結果を見て、bridge と画面を作るか決める（§5 の方針に従う）
 2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
 3. [ ] clone の改善: srcset、インライン style の url()
 4. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
@@ -119,7 +119,7 @@ Webサイトの基本的なセキュリティ設定と、公開されている�
 - HTTP / HTTPS 以外、URL 内のユーザー名・パスワードを拒否
 - DNS の結果にプライベート・予約済みIPが1つでもあれば拒否。IPv4 は予約範囲を拒否。IPv6 は 2000::/3 だけを許可し、その中の予約範囲（2001::/23、2001:db8::/32、2002::/16、3fff::/20）を拒否
 - 接続先は DNS で検証したアドレスに固定する（pinnedLookup）。Node 22 は接続時に lookup を { all: true } で呼ぶので、配列でも返す。2026-12-08 に修正（それまでは全サイトで Invalid IP address: undefined になっていた。通信をモックしたテストでは見つからず、request-lookup.test.ts に実際に接続するテストを足した）
-- 別オリジンへのリダイレクトを拒否。リダイレクトは既定3回まで
+- 別オリジンへのリダイレクトを拒否。ただし同じホスト名で http から https への切り替え（どちらも標準のポート）だけは許可し、以降は https のオリジンだけを許可する（isHttpsUpgrade）。リダイレクトは既定3回まで
 - DNS 解決からレスポンス完了までを1つの期限（既定10秒）で打ち切る。レスポンスは既定1MBまで
 - 通信オプション（timeoutMs、maxBytes、maxRedirects）は整数と範囲を検査する
 
@@ -147,7 +147,11 @@ Webサイトの基本的なセキュリティ設定と、公開されている�
 
 - example.com で実行し、ヘッダーの指摘（WARN 5・INFO 1）が出ることを確認
 - localhost（プライベートIP）は robots.txt の取得の段階で拒否され、終了コード2で止まることを確認
-- 未確認: IPv6 で接続するサイト、リダイレクトするサイト、robots.txt で禁止されたサイト、遅いサーバーでのタイムアウト
+- reflow の公開URL（https）で ERROR 0・WARN 4・INFO 1。公開版は存在しないパスにも HTML を返すことがあるが、/.env などの機密ファイルの誤検出は出ない。HSTS は Vercel が付けている
+- http://reflow-ashen.vercel.app/ から始めても https に切り替わって検査が通り、https と同じ結果になる。対象URL は指定どおり、各指摘の URL は https
+- www.example.com はリダイレクトせずにそのまま検査が通る
+- JSON 出力（--json）でも、target と各指摘の url からクエリ・フラグメントが消える（リクエストにはクエリを付けて送る）
+- 未確認: IPv6 で接続するサイト、robots.txt で一部を禁止しているサイト、遅いサーバーでのタイムアウト
 
 ### 注意事項
 
