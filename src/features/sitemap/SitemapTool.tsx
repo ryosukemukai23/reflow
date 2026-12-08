@@ -281,48 +281,48 @@ export default function SitemapTool() {
                 <p className="sub">{t("sitemap.cmpNone")}</p>
               ) : (
                 <>
-                  <p>
+                  <p className="sub">
                     {t("sitemap.cmpSummary", {
                       files: c.files.length,
                       existing: c.existing,
                       matched: c.matched,
                     })}
                   </p>
-                  <p style={{ margin: "16px 0 4px" }}>
-                    <b>{t("sitemap.cmpExcluded", { n: c.excluded.length })}</b>
-                  </p>
+                  <h2 style={{ marginTop: 16, fontSize: "0.95em" }}>
+                    {t("sitemap.cmpExcluded", { n: c.excluded.length })}
+                  </h2>
                   {c.excluded.length > 0 ? (
                     <ExcludedList items={c.excluded} />
                   ) : (
                     <p className="sub">{t("sitemap.none")}</p>
                   )}
-                  <p style={{ margin: "16px 0 4px" }}>
-                    <b>{t("sitemap.cmpAdded", { n: c.added.length })}</b>
-                  </p>
+                  <h2 style={{ marginTop: 16, fontSize: "0.95em" }}>
+                    {t("sitemap.cmpAdded", { n: c.added.length })}
+                  </h2>
                   {c.added.length > 0 ? (
                     <UrlList items={c.added} />
                   ) : (
                     <p className="sub">{t("sitemap.none")}</p>
                   )}
-                  <p style={{ margin: "16px 0 4px" }}>
-                    <b>{t("sitemap.cmpOrphan", { n: c.orphan.length })}</b>
-                  </p>
+                  <h2 style={{ marginTop: 16, fontSize: "0.95em" }}>
+                    {t("sitemap.cmpOrphan", { n: c.orphan.length })}
+                  </h2>
                   {c.orphan.length > 0 ? (
                     <UrlList items={c.orphan} />
                   ) : (
                     <p className="sub">{t("sitemap.none")}</p>
                   )}
-                  <p style={{ margin: "16px 0 4px" }}>
-                    <b>{t("sitemap.cmpUnchecked", { n: c.unchecked.length })}</b>
-                  </p>
+                  <h2 style={{ marginTop: 16, fontSize: "0.95em" }}>
+                    {t("sitemap.cmpUnchecked", { n: c.unchecked.length })}
+                  </h2>
                   {c.unchecked.length > 0 ? (
                     <UrlList items={c.unchecked} />
                   ) : (
                     <p className="sub">{t("sitemap.none")}</p>
                   )}
-                  <p style={{ margin: "16px 0 4px" }}>
-                    <b>{t("sitemap.cmpExternal", { n: c.external.length })}</b>
-                  </p>
+                  <h2 style={{ marginTop: 16, fontSize: "0.95em" }}>
+                    {t("sitemap.cmpExternal", { n: c.external.length })}
+                  </h2>
                   {c.external.length > 0 ? (
                     <UrlList items={c.external} />
                   ) : (
