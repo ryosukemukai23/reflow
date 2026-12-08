@@ -324,7 +324,14 @@ async function main() {
   writeFileSync(join(dir, "report.json"), JSON.stringify(report, null, 2) + "\n");
 
   if (o.json) {
-    console.log(JSON.stringify({ ...report, dir }));
+    console.log(
+      JSON.stringify({
+        ...report,
+        dir,
+        xml: buildSitemap(urls),
+        robotsLine: "Sitemap: " + origin + "/sitemap.xml",
+      }),
+    );
     return;
   }
   for (const e of excluded) {

@@ -12,6 +12,8 @@ interface RunBody {
   delay?: number;
   name?: string;
   links?: number;
+  base?: string;
+  compare?: boolean;
 }
 
 function trusted(req: IncomingMessage): boolean {
@@ -47,12 +49,30 @@ function readBody(req: IncomingMessage): Promise<string> {
 }
 
 function buildArgs(b: RunBody): string[] | null {
-  if (b.cmd !== "clone" && b.cmd !== "check") return null;
+  if (b.cmd !== "clone" && b.cmd !== "check" && b.cmd !== "sitemap") return null;
   const url = String(b.url ?? "");
   try {
     if (!/^https?:$/.test(new URL(url).protocol)) return null;
   } catch {
     return null;
+  }
+  if (b.cmd === "sitemap") {
+    const sp = Math.floor(Number(b.pages ?? 50));
+    const sd = Number(b.delay ?? 3);
+    if (!Number.isFinite(sp) || sp < 1 || sp > 200) return null;
+    if (!Number.isFinite(sd) || sd < 3 || sd > 600) return null;
+    const sargs = ["tsx", "cli/sitemap.ts", url, "--pages", String(sp), "--delay", String(sd), "--json"];
+    const base = String(b.base ?? "").trim();
+    if (base) {
+      try {
+        if (!/^https?:$/.test(new URL(base).protocol)) return null;
+      } catch {
+        return null;
+      }
+      sargs.push("--base", base);
+    }
+    if (b.compare === false) sargs.push("--no-compare");
+    return sargs;
   }
   const pages = Math.floor(Number(b.pages ?? 1));
   const delay = Number(b.delay ?? 5);
@@ -93,7 +113,7 @@ function text(res: ServerResponse, status: number, body: string): void {
   res.end(body);
 }
 
-/** dev サーバー専用。許可したコマンド(clone)だけをローカルで実行し、出力をストリームする */
+/** dev サーバー専用。許可したコマンド(clone、check、sitemap)だけをローカルで実行し、出力をストリームする */
 export function reflowBridge(): Plugin {
   let running = false;
   return {
