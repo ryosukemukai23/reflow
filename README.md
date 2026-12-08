@@ -24,7 +24,7 @@
 - 目的の一つは、転職の面接で見せるポートフォリオ。公開URLで動かして見せられるブラウザ内ツールを優先する。Web で実行できないもの（Playwright・CLI・bridge が必須）は、新規に作らない
 - Vite + React + TypeScript、サーバーレス。公開は Vercel（https://reflow-ashen.vercel.app/）。CI は .github/workflows/ci.yml のみ
 - Node 22 以上が必要（package.json の engines、CI も 22）。CI の actions は checkout・setup-node とも v7（2026-12-08 に Node 20 非推奨警告のため更新）
-- Web UI はブラウザ内で完結。他サイトの取得は CLI（Node）に任せ、dev のときだけ bridge 経由で画面から実行できる。公開版では手順のみ表示
+- Web UI はブラウザ内で完結。他サイトの取得は CLI（Node）に任せ、dev のときだけ bridge 経由で画面から実行できる。公開版ではメニューに出さない（clone・check・sitemap は DEV のみ登録。src/app/tools.ts）
 - 日英対応が必須。文言は src/i18n/dict/<ツール>.ts の ja と en に同じキーで足す。ロジックに画面の文を書かない（キーかコードを返す）。詳細は docs/spec.md
 - 配色は白黒 + RGB のみ。Bot検知回避・UA偽装・Cookie取得は実装しない。クライアント案件のコードは入れない
 - 作業ルール: 確認済みと未確認を混ぜない。編集前に実ファイルを確認する。コマンドはコメントなしで1つずつ貼れる形にする。変更後は npm run check を通してから commit
@@ -43,14 +43,15 @@
 
 ツール（src/features/<tool>、登録は src/app/tools.ts）:
 
+公開版に出るツール: privacy、cleanup、resize、merge、path-convert。手元の npm run dev だけで出るツール: clone、check、sitemap。
+
 - privacy: Privacy Scanner。完成、目視確認済み
 - cleanup / resize / merge: 使い方の表示のみ確認。機能本体は未確認
-- clone: CLI と画面（ZIP 保存まで）確認済み。srcset、style 属性、<style> の url() の書き換えに対応（src/features/clone/rewrite.ts、2026-12-08）。srcset は保存できた候補だけをローカルパスにし、保存されなかった候補は元の URL のまま残す。travelwest.jp の1ページ（assets 90件）で画面が崩れないことを確認済み。複数候補の srcset と url() の置き換えは、実ページでは未確認（単体テストのみ）
-- check: 公開前チェック。CLI・bridge・画面とも確認済み
-- sitemap: CLI・既存 sitemap との比較・bridge・画面とも確認済み
-- seccheck: 公開前セキュリティチェック CLI（画面は無い）。example.com（2026-12-08、WARN 5・INFO 1）と travelwest.jp（同日、ERROR 0・WARN 77・INFO 2）で実サイトの動作を確認済み。詳細は末尾の「seccheck CLI」
+- clone: CLI と画面（ZIP 保存まで）確認済み。srcset、style 属性、<style> の url() の書き換えに対応（src/features/clone/rewrite.ts、2026-12-08）。srcset は保存できた候補だけをローカルパスにし、保存されなかった候補は元の URL のまま残す。travelwest.jp の1ページ（assets 90件）で画面が崩れないことを確認済み。複数候補の srcset と url() の置き換えは、実ページでは未確認（単体テストのみ）【Node 専用・手元のみ・保守のみ。新規開発しない】
+- check: 公開前チェック。CLI・bridge・画面とも確認済み【Node 専用・手元のみ・保守のみ。新規開発しない】
+- sitemap: CLI・既存 sitemap との比較・bridge・画面とも確認済み【Node 専用・手元のみ・保守のみ。新規開発しない】
+- seccheck: 公開前セキュリティチェック CLI（画面は無い）。example.com（2026-12-08、WARN 5・INFO 1）と travelwest.jp（同日、ERROR 0・WARN 77・INFO 2）で実サイトの動作を確認済み。詳細は末尾の「seccheck CLI」【Node 専用・手元のみ・保守のみ。新規開発しない】
 - responsive-fix: 画面は削除。CLI の rfix は残す（実機テスト未確認）
-- clone / check / sitemap: 公開版（bridge なし）の説明を、理由・手順1〜3・npm run dev のかんたんな方法に書き換え（公開版相当 npm run build && npx vite preview で ja の見た目を確認済み。英語表示は未確認）
 - path-convert: T パス形式の一括変換を実装中。ブラウザ内でのHTML参照変換を想定
 
 path-convert の進捗:
