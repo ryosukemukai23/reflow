@@ -65,7 +65,7 @@ path-convert の進捗:
 - 画面（PathConvertTool）接続済み、tools.ts・辞書・usage に登録済み。出力3形式（相対・ルート相対・絶対）× index 形式2種（ファイル・ディレクトリ）を画面で確認。canonical・og:image の絶対URL化、クエリ・ハッシュの保持、外部URLが変わらないこと、ダウンロードZIPの中身（相対＋ディレクトリ形式）を確認済み
 - convert-canonical.test.ts: canonical が3形式×2 index 形式で同じ結果になる回帰テスト6件
 - convertZip: missingTarget 警告（参照先がZIPに無い。index.html 補完あり、ファイル×参照先ごとに重複除去）、解凍後サイズ上限 MAX_UNCOMPRESSED_BYTES=300MB（extractedTooLarge。事前は JSZip 内部の _data.uncompressedSize、事後は実サイズで確認）。convertRef に onTarget を追加。テスト7件（convert-zip-checks.test.ts）
-- TypeScript・ESLint・Vitest 全30ファイル、383テスト成功
+- TypeScript・ESLint・Vitest 全40ファイル、539テスト成功
 - git diff --check 成功
 - missingTarget 警告と解凍後サイズ上限（300MB）は画面で確認済み（2026-12-08。警告は参照先が無い分だけ出て、330MBの ZIP は extractedTooLarge で止まり画面は固まらない）
 - トップフォルダ付き ZIP（site/index.html の形）は、全ファイルが1つのフォルダの下にあり直下にファイルが無いときだけ、そのフォルダをルートとして扱う（detectTopFolder。__MACOSX/ と .DS_Store は数えない）。警告 topFolderRoot で案内し、出力 ZIP のフォルダ構成は変えない。画面（ja・en）で確認済み（2026-12-08。ルート相対が /img/a.png になり、出力 ZIP は site/ のまま）
