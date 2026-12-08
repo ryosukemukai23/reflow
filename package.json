@@ -20,7 +20,8 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "rfix": "tsx cli/rfix.ts",
     "clone": "tsx cli/clone.ts",
-    "sitecheck": "tsx cli/check.ts"
+    "sitecheck": "tsx cli/check.ts",
+    "sitemap": "tsx cli/sitemap.ts"
   },
   "dependencies": {
     "jszip": "^3.10.1",
