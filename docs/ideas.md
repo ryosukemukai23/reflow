@@ -33,11 +33,6 @@ reflow の目的の一つは、転職の面接で見せるポートフォリオ�
 - G. 進捗とキャンセル（Web Worker）
 - H. 作業の自動保存・処理履歴（IndexedDB）
 - I. JS → TypeScript 変換（見送り寄り）
-- K. vanilla JS → jQuery 変換（未着手・設計案のみ、動作は未確認）
-  - 方式: acorn か @babel/parser で AST にし、対応表（querySelector→$、addEventListener→.on、classList→addClass 等）に当てはまる箇所だけ書き換える。当てはまらない箇所は元のまま残して一覧で出す
-  - 難所: 要素と jQuery オブジェクトの型の違い、querySelectorAll の forEach→.each、アロー関数の this、async/await（残す）
-  - WordPress 向け: 出力を (function($){ ... })(jQuery); で包む（noConflict 対応）
-  - 逆方向（jQuery → vanilla JS）も、同じ対応表を逆に引いて作れる
 - L. フォルダ一括変換（未着手・案のみ）: フォルダを読み込み、選んだルール（cleanup、Tailwind 変換、パス書き換え等）を全ファイルに適用し、差分を確認してから ZIP に出す。決まった手順を、同じ結果で、外に出さずに回すのが価値
 - O. 修正ルールの保存（案のみ）: 案件ごとの置換ルール（テストURL→本番URL 等）を IndexedDB に保存して再利用する
 - P. ファイルツリー表示と選択処理（案のみ）: フォルダを読み込み、ツリーで選んだファイルだけ処理する。差分は1件ずつ採用/却下できる
@@ -131,8 +126,8 @@ reflow の目的の一つは、転職の面接で見せるポートフォリオ�
 基準: AI が遅い（対象が多い、繰り返し）、不正確（ルールで正解が決まる、実測が要る）、機密（案件のコードを外に出せない）。
 
 - 作る価値が高い: T パス形式の一括変換、S 画像の一括処理、X pixelmatch、L フォルダ一括変換、変更履歴レポート、フォントのサブセット化
-- 条件つき（機械的な部分だけ道具にする）: K vanilla JS → jQuery、C/W 比較ビュー・プレビュー、Y ダミー画像
-- 作らない（AI が向いている）: A Tailwind 変換、I JS → TypeScript、Q 写真の3D化、見積もり・引き継ぎメモの文章、JSON-LD の文面
+- 条件つき（機械的な部分だけ道具にする）: C/W 比較ビュー・プレビュー、Y ダミー画像
+- 作らない（AI が向いている）: K vanilla JS → jQuery、A Tailwind 変換、I JS → TypeScript、Q 写真の3D化、見積もり・引き継ぎメモの文章、JSON-LD の文面
 - 別基準（使い勝手・ポートフォリオ）: D、E、F、G、H、O、P、V
 - 確認: T で、30ファイル前後を AI に書き換えさせた結果（抜け・誤りの件数）と、ルールベースの結果を比べ、数字で記録する
 
