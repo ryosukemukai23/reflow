@@ -57,15 +57,13 @@ path-convert の進捗:
 - 出力形式が relative / rootRelative でも対象URLは absolute に変換する処理を実装
 - origin が空の場合は forceAbsolute の変換を行わない
 - scanRefs() と convertRef() の単体テストを追加
-- TypeScript・ESLint・Vitest 全26ファイル、351テスト成功
+- convert-file.ts: convertHtmlFile() で scanHtml → scanRefs → convertRef → applyEdits を接続。変更履歴・警告（baseTag・conditionalComment）・件数を返す。統合テスト10件を追加
+- TypeScript・ESLint・Vitest 全27ファイル、361テスト成功
 - git diff --check 成功
 
 path-convert の未完了作業:
 
-- scanRefs() の Ref を convertRef() に渡す統合処理
-- HTML内の参照を applyEdits() で一括変換する処理
-- 変更履歴・警告・件数の返却
-- 統合テストの追加
+- ZIP・複数ファイルの処理（.css ファイルの変換、missingTarget 警告）
 - 画面との接続・動作確認
 
 未確認:
