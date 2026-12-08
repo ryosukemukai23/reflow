@@ -7,7 +7,15 @@ export const ja = {
   "merge.changes": "変更点",
   "merge.blankLine": "(空行)",
   "merge.noChanges": "変更点はありません",
-  "merge.merged": "マージ後（テストコードを採用）",
+  "merge.merged": "マージ後（採用した変更を反映）",
+  "merge.hunk": "変更",
+  "merge.accepted": "採用",
+  "merge.rejected": "却下",
+  "merge.adopted": "採用した変更",
+  "merge.undo": "元に戻す",
+  "merge.redo": "やり直す",
+  "merge.acceptAll": "すべて採用",
+  "merge.rejectAll": "すべて却下",
 } as const;
 
 export const en: Record<keyof typeof ja, string> = {
@@ -19,5 +27,13 @@ export const en: Record<keyof typeof ja, string> = {
   "merge.changes": "Changes",
   "merge.blankLine": "(blank line)",
   "merge.noChanges": "No changes",
-  "merge.merged": "After merge (test code adopted)",
+  "merge.merged": "After merge (accepted changes applied)",
+  "merge.hunk": "Change",
+  "merge.accepted": "Accepted",
+  "merge.rejected": "Rejected",
+  "merge.adopted": "Accepted changes",
+  "merge.undo": "Undo",
+  "merge.redo": "Redo",
+  "merge.acceptAll": "Accept all",
+  "merge.rejectAll": "Reject all",
 };
