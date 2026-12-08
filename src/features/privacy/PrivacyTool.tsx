@@ -134,6 +134,7 @@ export default function PrivacyTool() {
                         type="checkbox"
                         checked={!skipped.has(id)}
                         onChange={() => toggle(id)}
+                        style={{ width: "auto" }}
                       />
                       <b>{t(KIND_KEY[f.kind])}</b>
                       <code>{preview(f)}</code>
