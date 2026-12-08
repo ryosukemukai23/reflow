@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, FileButton } from "@/components/ui";
+import { useI18n } from "@/i18n/I18nProvider";
 import { downloadBlob } from "@/lib/download";
 import { collectDropped, fromFileList, type PickedFile } from "@/lib/dropzone";
 import { formatSize } from "@/lib/format";
@@ -12,23 +13,13 @@ import {
   type Settings,
 } from "./resize";
 
-const FORMATS: [OutFormat, string][] = [
-  ["original", "元の形式維持"],
-  ["jpeg", "JPEG"],
-  ["webp", "WebP"],
-  ["png", "PNG"],
-];
+const FORMATS: OutFormat[] = ["original", "jpeg", "webp", "png"];
+const NAMES: Partial<Record<OutFormat, string>> = { jpeg: "JPEG", webp: "WebP", png: "PNG" };
 
-const describe = (l: ConvertLog): string => {
-  if (l.note === "error") return `✗ ${l.path}（失敗: ${l.error}）`;
-  if (l.note === "svg") return `✓ ${l.path} — ${formatSize(l.before)}（SVGはそのまま）`;
-  if (l.note === "kept-original")
-    return `✓ ${l.path} — ${formatSize(l.before)}（圧縮効果なし・元のまま）`;
-  const pct = Math.round(((l.after - l.before) / l.before) * 100);
-  return `✓ ${l.path} — ${formatSize(l.before)} → ${formatSize(l.after)}（${pct > 0 ? "▲" : "▼"}${Math.abs(pct)}%）`;
-};
+type Summary = { type: "empty" } | { type: "done"; before: number; after: number } | null;
 
 export default function ResizeTool() {
+  const { t, locale } = useI18n();
   const [settings, setSettings] = useState<Settings>({
     maxWidth: 1920,
     maxHeight: 1920,
@@ -39,11 +30,42 @@ export default function ResizeTool() {
   const [over, setOver] = useState(false);
   const [logs, setLogs] = useState<ConvertLog[]>([]);
   const [progress, setProgress] = useState<[number, number] | null>(null);
-  const [summary, setSummary] = useState("");
+  const [summary, setSummary] = useState<Summary>(null);
   const [zip, setZip] = useState<Blob | null>(null);
   const urls = useRef<string[]>([]);
 
   useEffect(() => () => urls.current.forEach(URL.revokeObjectURL), []);
+
+  const formatName = (f: OutFormat): string =>
+    f === "original" ? t("resize.fmtOriginal") : (NAMES[f] ?? f);
+
+  const describe = (l: ConvertLog): string => {
+    const before = formatSize(l.before, locale);
+    if (l.note === "error") return t("resize.logError", { path: l.path, error: `${l.error}` });
+    if (l.note === "svg") return t("resize.logSvg", { path: l.path, before });
+    if (l.note === "kept-original") return t("resize.logKept", { path: l.path, before });
+    const pct = Math.round(((l.after - l.before) / l.before) * 100);
+    return t("resize.logDone", {
+      path: l.path,
+      before,
+      after: formatSize(l.after, locale),
+      arrow: pct > 0 ? "▲" : "▼",
+      pct: Math.abs(pct),
+    });
+  };
+
+  const summaryText = (): string => {
+    if (!summary) return "";
+    if (summary.type === "empty") return t("resize.empty");
+    const pct = summary.before
+      ? Math.abs(((summary.after - summary.before) / summary.before) * 100)
+      : 0;
+    return t(summary.after > summary.before ? "resize.doneUp" : "resize.doneDown", {
+      before: formatSize(summary.before, locale),
+      after: formatSize(summary.after, locale),
+      pct: pct.toLocaleString(locale, { maximumFractionDigits: 1 }),
+    });
+  };
 
   const load = (files: PickedFile[]) => {
     urls.current.forEach(URL.revokeObjectURL);
@@ -53,7 +75,7 @@ export default function ResizeTool() {
     setLogs([]);
     setZip(null);
     setProgress(null);
-    setSummary(next.length ? "" : "画像が見つかりません（jpg/png/gif/webp/bmp/svg）");
+    setSummary(next.length ? null : { type: "empty" });
   };
   const patch = (id: string, change: Partial<ImageItem>) =>
     setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...change } : x)));
@@ -64,36 +86,31 @@ export default function ResizeTool() {
   const process = async () => {
     setLogs([]);
     setZip(null);
-    setSummary("");
+    setSummary(null);
     const result = await buildZip(selected, settings, (done, total, log) => {
       setProgress([done, total]);
       setLogs((l) => [...l, log]);
     });
-    const pct = result.before
-      ? (((result.after - result.before) / result.before) * 100).toFixed(1)
-      : "0";
-    setSummary(
-      `完了: ${formatSize(result.before)} → ${formatSize(result.after)}（${Math.abs(Number(pct))}% ${result.after > result.before ? "増加" : "削減"}）`,
-    );
+    setSummary({ type: "done", before: result.before, after: result.after });
     setZip(result.blob);
   };
 
+  const text = summaryText();
+
   return (
     <div className="page">
-      <p className="sub">
-        すべてブラウザ内で処理され、外部に送信されません。SVGはそのままコピーします。PNGは画質設定が効きません。
-      </p>
+      <p className="sub">{t("resize.note")}</p>
       <div className="panel grid2" style={{ marginTop: 12 }}>
         <label className="field">
-          最大幅 (px)
+          {t("resize.maxWidth")}
           <input type="number" min={1} value={settings.maxWidth} onChange={num("maxWidth")} />
         </label>
         <label className="field">
-          最大高さ (px)
+          {t("resize.maxHeight")}
           <input type="number" min={1} value={settings.maxHeight} onChange={num("maxHeight")} />
         </label>
         <label className="field">
-          画質 JPEG/WebP (%)
+          {t("resize.quality")}
           <input
             type="number"
             min={1}
@@ -103,14 +120,16 @@ export default function ResizeTool() {
           />
         </label>
         <label className="field">
-          デフォルト出力形式
+          {t("resize.defaultFormat")}
           <select
             value={defaultFormat}
             onChange={(e) => setDefaultFormat(e.target.value as OutFormat)}
           >
-            {FORMATS.map(([v, l]) => (
-              <option key={v} value={v}>
-                {l === "元の形式維持" ? "元の形式を維持" : `${l}に統一`}
+            {FORMATS.map((f) => (
+              <option key={f} value={f}>
+                {f === "original"
+                  ? t("resize.defaultKeep")
+                  : t("resize.defaultUnify", { fmt: formatName(f) })}
               </option>
             ))}
           </select>
@@ -131,11 +150,15 @@ export default function ResizeTool() {
           load(await collectDropped(e.dataTransfer));
         }}
       >
-        <p>フォルダまたは画像をドラッグ＆ドロップ</p>
+        <p>{t("resize.drop")}</p>
         <div className="row" style={{ justifyContent: "center" }}>
-          <FileButton label="フォルダを選択" directory onFiles={(f) => load(fromFileList(f))} />
           <FileButton
-            label="画像を選択"
+            label={t("common.chooseFolder")}
+            directory
+            onFiles={(f) => load(fromFileList(f))}
+          />
+          <FileButton
+            label={t("resize.pickImages")}
             accept="image/*,.svg"
             multiple
             onFiles={(f) => load(fromFileList(f))}
@@ -151,23 +174,23 @@ export default function ResizeTool() {
               variant="ghost"
               onClick={() => setItems((xs) => xs.map((x) => ({ ...x, checked: true })))}
             >
-              全て選択
+              {t("resize.selectAll")}
             </Button>
             <Button
               small
               variant="ghost"
               onClick={() => setItems((xs) => xs.map((x) => ({ ...x, checked: false })))}
             >
-              全て解除
+              {t("resize.deselectAll")}
             </Button>
             <span className="sub">
-              {selected.length} / {items.length} 枚
+              {t("resize.selectedCount", { n: selected.length, total: items.length })}
             </span>
             <Button
               onClick={process}
               disabled={!selected.length || (!!progress && !zip && progress[0] < progress[1])}
             >
-              変換してZIP作成
+              {t("resize.convert")}
             </Button>
           </div>
           <div className="thumbs">
@@ -184,19 +207,19 @@ export default function ResizeTool() {
                     />{" "}
                     {i.path.split("/").pop()}
                   </label>
-                  <span className="sub">{formatSize(i.file.size)}</span>
+                  <span className="sub">{formatSize(i.file.size, locale)}</span>
                   <select
                     value={i.format}
                     disabled={i.isSvg}
                     onChange={(e) => patch(i.id, { format: e.target.value as OutFormat })}
-                    aria-label="出力形式"
+                    aria-label={t("resize.outputFormat")}
                   >
                     {i.isSvg ? (
-                      <option value="original">SVG(そのまま)</option>
+                      <option value="original">{t("resize.svgAsIs")}</option>
                     ) : (
-                      FORMATS.map(([v, l]) => (
-                        <option key={v} value={v}>
-                          {l}
+                      FORMATS.map((f) => (
+                        <option key={f} value={f}>
+                          {formatName(f)}
                         </option>
                       ))
                     )}
@@ -208,7 +231,7 @@ export default function ResizeTool() {
         </div>
       )}
 
-      {(progress || summary) && (
+      {(progress || text) && (
         <div className="panel">
           {progress && (
             <div
@@ -220,7 +243,10 @@ export default function ResizeTool() {
               <i style={{ width: `${(progress[0] / progress[1]) * 100}%` }} />
             </div>
           )}
-          <p>{summary || (progress && `処理中… ${progress[0]} / ${progress[1]}`)}</p>
+          <p>
+            {text ||
+              (progress && t("resize.processing", { done: progress[0], total: progress[1] }))}
+          </p>
           <div className="list">
             {logs.map((l, i) => (
               <div key={i} className={l.note === "error" ? "error" : ""}>
@@ -231,7 +257,7 @@ export default function ResizeTool() {
           {zip && (
             <div style={{ marginTop: 12 }}>
               <Button onClick={() => downloadBlob("resized_images.zip", zip)}>
-                ZIPをダウンロード
+                {t("common.downloadZip")}
               </Button>
             </div>
           )}

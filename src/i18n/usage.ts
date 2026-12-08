@@ -19,4 +19,66 @@ export const USAGE_BY_LANG: Record<string, Record<Lang, string[]>> = {
       "Everything runs inside this browser. Detection can still miss things, so always review the text yourself before pasting.",
     ],
   },
+  cleanup: {
+    ja: [
+      "対象のHTML・CSS・JS・画像を入力します。",
+      "使われていないCSS・画像・JSを検出します。",
+      "検出結果を確認して、不要なものを取り除いたCSSを取得します。",
+      "必要なら、SCSSに分割して出力できます。",
+      "元のファイルは書き換わりません。反映する前にGitでコミットしておくと戻せます。",
+    ],
+    en: [
+      "Enter the HTML, CSS, JS and images to analyze.",
+      "Unused CSS, images and JS are detected.",
+      "Review the results and get the CSS with the unused parts removed.",
+      "If you need it, the result can be split into SCSS files.",
+      "Your original files are not modified. Commit to Git before applying the result so you can roll back.",
+    ],
+  },
+  resize: {
+    ja: [
+      "リサイズしたい画像を選択、またはドロップします。",
+      "変換後のサイズを指定します。",
+      "変換して、結果をダウンロードします。",
+      "処理はこのブラウザの中だけで行われ、画像は外部に送られません。",
+    ],
+    en: [
+      "Select or drop the images you want to resize.",
+      "Set the output size.",
+      "Convert, then download the result.",
+      "Everything is processed inside this browser and images are never sent anywhere.",
+    ],
+  },
+  merge: {
+    ja: [
+      "比較したい2つのコードを、それぞれ貼り付けます。",
+      "行単位で比較して、追加・削除された行を表示します。",
+      "差分を確認して、手元のコードに反映してください。",
+    ],
+    en: [
+      "Paste the two pieces of code you want to compare.",
+      "The code is compared line by line, and added or removed lines are shown.",
+      "Review the differences and apply them to your own code.",
+    ],
+  },
+  clone: {
+    ja: [
+      "ターゲットURL、最大ページ数、読込間隔、保存名を入力します。最初は最大ページ数を1にしてください。",
+      "「ローカルで実行」を押すと、下の黒い欄に出力が流れ、最後に [exit 0] が出れば完了です。",
+      "保存先は clone-out/<保存名>/ です。index.html をブラウザで開いて確認します。",
+      "実行が成功すると「ZIPをダウンロード」が押せるようになります。保存結果をZIPで受け取れます。",
+      "保存したページ同士のリンクは page_N.html に、保存していないページへのリンクは元のサイトに飛びます。",
+      "「ローカルで実行」は、手元で npm run dev を起動したときだけ表示されます。表示されない場合は、下のコマンドをターミナルに貼って実行してください。",
+      "自分のサイト、または保存の許可があるサイトだけに使ってください。robots.txt で禁止されたURLは実行されません。同じ保存名で再実行すると上書きされます。",
+    ],
+    en: [
+      "Enter the target URL, max pages, delay and save name. Start with max pages set to 1.",
+      "Press “Run locally”. Output streams into the black box below, and [exit 0] at the end means it finished.",
+      "Files are saved to clone-out/<save name>/. Open index.html in a browser to check.",
+      "After a successful run, “Download ZIP” becomes available and returns the saved result as a ZIP.",
+      "Links between saved pages point to page_N.html. Links to pages that were not saved go to the original site.",
+      "“Run locally” only appears when you start npm run dev on your machine. If it is not shown, paste the commands below into a terminal.",
+      "Use this only on your own sites or sites you have permission to save. URLs disallowed by robots.txt are not run. Running again with the same save name overwrites the earlier result.",
+    ],
+  },
 };

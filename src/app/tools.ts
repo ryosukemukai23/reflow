@@ -1,18 +1,19 @@
 import { createElement, lazy, type ComponentType, type LazyExoticComponent } from "react";
 import { Usage } from "@/components/Usage";
+import type { MessageKey } from "@/i18n/messages";
 
 export interface Tool {
   id: string;
-  label: string;
+  labelKey: MessageKey;
   Component: LazyExoticComponent<ComponentType>;
 }
 
 type Loader = () => Promise<{ default: ComponentType }>;
 
-function tool(id: string, label: string, load: Loader): Tool {
+function tool(id: string, labelKey: MessageKey, load: Loader): Tool {
   return {
     id,
-    label,
+    labelKey,
     Component: lazy(async () => {
       const mod = await load();
       const Inner = mod.default;
@@ -24,9 +25,9 @@ function tool(id: string, label: string, load: Loader): Tool {
 }
 
 export const TOOLS: Tool[] = [
-  tool("privacy", "Privacy Scanner", () => import("@/features/privacy/PrivacyTool")),
-  tool("cleanup", "CSS クリーンアップ", () => import("@/features/cleanup/CleanupTool")),
-  tool("resize", "画像リサイズ", () => import("@/features/resize/ResizeTool")),
-  tool("merge", "コード差分", () => import("@/features/merge/MergeTool")),
-  tool("clone", "Site Clone", () => import("@/features/clone/CloneTool")),
+  tool("privacy", "tool.privacy", () => import("@/features/privacy/PrivacyTool")),
+  tool("cleanup", "tool.cleanup", () => import("@/features/cleanup/CleanupTool")),
+  tool("resize", "tool.resize", () => import("@/features/resize/ResizeTool")),
+  tool("merge", "tool.merge", () => import("@/features/merge/MergeTool")),
+  tool("clone", "tool.clone", () => import("@/features/clone/CloneTool")),
 ];

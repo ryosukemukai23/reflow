@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import JSZip from "jszip";
 import { Button, CodeBlock, FileButton, Stat, Tabs } from "@/components/ui";
+import { useI18n } from "@/i18n/I18nProvider";
 import { downloadBlob } from "@/lib/download";
 import {
   analyzeCss,
@@ -27,17 +28,19 @@ function toggleKeyword(text: string, kw: string): string {
 }
 
 function FileList({ title, items }: { title: string; items: string[] }) {
+  const { t } = useI18n();
   return (
     <>
-      <h2>
-        {title}（{items.length}）
-      </h2>
-      <div className="list">{items.length ? items.map((i) => <div key={i}>{i}</div>) : "なし"}</div>
+      <h2>{t("cleanup.listTitle", { title, n: items.length })}</h2>
+      <div className="list">
+        {items.length ? items.map((i) => <div key={i}>{i}</div>) : t("common.none")}
+      </div>
     </>
   );
 }
 
 export default function CleanupTool() {
+  const { t } = useI18n();
   const [html, setHtml] = useState("");
   const [css, setCss] = useState("");
   const [jsFiles, setJsFiles] = useState<JsFile[]>([]);
@@ -82,11 +85,11 @@ export default function CleanupTool() {
           <textarea
             value={html}
             onChange={(e) => setHtml(e.target.value)}
-            placeholder="HTMLを貼り付け"
+            placeholder={t("cleanup.pasteHtml")}
             aria-label="HTML"
           />
           <FileButton
-            label="HTMLを開く"
+            label={t("cleanup.openHtml")}
             accept=".html,.htm"
             onFiles={(f) => f[0]?.text().then(setHtml)}
           />
@@ -96,18 +99,22 @@ export default function CleanupTool() {
           <textarea
             value={css}
             onChange={(e) => setCss(e.target.value)}
-            placeholder="CSSを貼り付け"
+            placeholder={t("cleanup.pasteCss")}
             aria-label="CSS"
           />
-          <FileButton label="CSSを開く" accept=".css" onFiles={(f) => f[0]?.text().then(setCss)} />
+          <FileButton
+            label={t("cleanup.openCss")}
+            accept=".css"
+            onFiles={(f) => f[0]?.text().then(setCss)}
+          />
         </div>
       </div>
 
       <div className="grid2">
         <div className="panel">
-          <h2>JavaScript（任意・複数可）</h2>
+          <h2>{t("cleanup.jsTitle")}</h2>
           <FileButton
-            label="JSを選択"
+            label={t("cleanup.pickJs")}
             accept=".js"
             multiple
             onFiles={async (fl) =>
@@ -120,12 +127,15 @@ export default function CleanupTool() {
           />
           <p className="sub">
             {jsFiles.length
-              ? `${jsFiles.length}件: ${jsFiles.map((f) => f.name).join(", ")}`
-              : "未選択"}
+              ? t("cleanup.jsSelected", {
+                  n: jsFiles.length,
+                  names: jsFiles.map((f) => f.name).join(", "),
+                })
+              : t("cleanup.unselected")}
           </p>
-          <h2>画像フォルダ（任意）</h2>
+          <h2>{t("cleanup.imagesTitle")}</h2>
           <FileButton
-            label="フォルダを選択"
+            label={t("common.chooseFolder")}
             directory
             onFiles={(fl) =>
               setImages(
@@ -135,16 +145,18 @@ export default function CleanupTool() {
               )
             }
           />
-          <p className="sub">{images.length ? `画像 ${images.length}件` : "未選択"}</p>
+          <p className="sub">
+            {images.length ? t("cleanup.imagesCount", { n: images.length }) : t("cleanup.unselected")}
+          </p>
         </div>
         <div className="panel">
-          <h2>保護キーワード（削除しないセレクタ）</h2>
+          <h2>{t("cleanup.keywordsTitle")}</h2>
           <textarea
             style={{ minHeight: 90 }}
             value={keywords}
             onChange={(e) => setKeywords(e.target.value)}
-            placeholder="改行またはカンマ区切り"
-            aria-label="保護キーワード"
+            placeholder={t("cleanup.keywordsPlaceholder")}
+            aria-label={t("cleanup.keywordsLabel")}
           />
           <div className="row" style={{ marginTop: 8 }}>
             {PRESETS.map((p) => (
@@ -163,58 +175,66 @@ export default function CleanupTool() {
       </div>
 
       <Button onClick={() => setRun((n) => n + 1)} disabled={!html.trim() || !css.trim()}>
-        分析実行
+        {t("cleanup.analyze")}
       </Button>
 
       {result && (
         <div style={{ marginTop: 24 }}>
           <div className="stats">
-            <Stat value={result.analysis.total} label="ルール総数" />
-            <Stat value={result.analysis.unused.length} label="完全に未使用" />
-            <Stat value={result.analysis.partial.length} label="一部削除" />
-            <Stat value={result.analysis.protectedSelectors.length} label="保護" />
+            <Stat value={result.analysis.total} label={t("cleanup.statTotal")} />
+            <Stat value={result.analysis.unused.length} label={t("cleanup.statUnused")} />
+            <Stat value={result.analysis.partial.length} label={t("cleanup.statPartial")} />
+            <Stat
+              value={result.analysis.protectedSelectors.length}
+              label={t("cleanup.statProtected")}
+            />
           </div>
           <Tabs
             value={tab}
             onChange={setTab}
             items={[
-              ["css", "クリーン後CSS"],
-              ["images", "画像"],
-              ["js", "JS"],
-              ["scss", "SCSS変換"],
+              ["css", t("cleanup.tabCss")],
+              ["images", t("cleanup.tabImages")],
+              ["js", t("cleanup.tabJs")],
+              ["scss", t("cleanup.tabScss")],
             ]}
           />
           {tab === "css" && (
             <>
-              <FileList title="未使用セレクタ" items={result.analysis.unused} />
+              <FileList title={t("cleanup.unusedSelectors")} items={result.analysis.unused} />
               <FileList
-                title="一部削除"
+                title={t("cleanup.partial")}
                 items={result.analysis.partial.map((p) => `${p.original} → ${p.cleaned}`)}
               />
-              <h2>クリーン後CSS</h2>
+              <h2>{t("cleanup.cleanedCss")}</h2>
               <CodeBlock text={result.analysis.cleanedCss} filename="cleaned.css" />
             </>
           )}
           {tab === "images" && (
             <>
-              <FileList title="未使用画像" items={result.images.unused.map((i) => i.path)} />
               <FileList
-                title="使用中"
-                items={result.images.used.map((i) => `${i.path}（${i.usedIn}）`)}
+                title={t("cleanup.unusedImages")}
+                items={result.images.unused.map((i) => i.path)}
+              />
+              <FileList
+                title={t("cleanup.inUse")}
+                items={result.images.used.map((i) =>
+                  t("cleanup.usedIn", { path: i.path, where: `${i.usedIn}` }),
+                )}
               />
             </>
           )}
           {tab === "js" && (
             <>
-              <FileList title="未使用JS" items={result.js.unused.map((f) => f.name)} />
-              <FileList title="使用中" items={result.js.used.map((f) => f.name)} />
+              <FileList title={t("cleanup.unusedJs")} items={result.js.unused.map((f) => f.name)} />
+              <FileList title={t("cleanup.inUse")} items={result.js.used.map((f) => f.name)} />
             </>
           )}
           {tab === "scss" && (
             <>
-              <FileList title="生成ファイル" items={Object.keys(result.scss)} />
+              <FileList title={t("cleanup.generated")} items={Object.keys(result.scss)} />
               <div className="row" style={{ margin: "12px 0" }}>
-                <Button onClick={downloadScss}>ZIPで保存</Button>
+                <Button onClick={downloadScss}>{t("cleanup.saveZip")}</Button>
               </div>
               <CodeBlock text={result.scss["style.scss"] ?? ""} />
             </>

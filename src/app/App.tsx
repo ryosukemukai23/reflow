@@ -28,7 +28,7 @@ export default function App() {
             href={"#" + item.id}
             aria-current={item.id === tool.id ? "page" : undefined}
           >
-            {item.label}
+            {t(item.labelKey)}
           </a>
         ))}
         <div className="grow" />

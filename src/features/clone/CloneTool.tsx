@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CodeBlock, Field } from "@/components/ui";
+import { useI18n } from "@/i18n/I18nProvider";
 import { downloadBlob } from "@/lib/download";
 import { cloneCommand, validateClone, type CloneOptions } from "./command";
 
@@ -10,6 +11,7 @@ npx playwright install chromium
 npm run dev`;
 
 export default function CloneTool() {
+  const { t } = useI18n();
   const [opts, setOpts] = useState<CloneOptions>({ url: "", pages: 1, delay: 5, name: "site" });
   const [bridge, setBridge] = useState(false);
   const [log, setLog] = useState("");
@@ -20,7 +22,7 @@ export default function CloneTool() {
   useEffect(() => {
     fetch("/__reflow/ping", { headers: { "x-reflow": "1" } })
       .then((r) => (r.ok ? r.text() : ""))
-      .then((t) => setBridge(t === "reflow-bridge"))
+      .then((text) => setBridge(text === "reflow-bridge"))
       .catch(() => setBridge(false));
   }, []);
 
@@ -42,7 +44,7 @@ export default function CloneTool() {
         body: JSON.stringify({ cmd: "clone", ...opts }),
         signal: ctrl.signal,
       });
-      if (!res.body) throw new Error("ストリームを取得できません");
+      if (!res.body) throw new Error(t("clone.noStream"));
       const reader = res.body.getReader();
       const dec = new TextDecoder();
       for (;;) {
@@ -76,12 +78,9 @@ export default function CloneTool() {
 
   return (
     <div className="page">
-      <p className="sub">
-        URLを指定してサイトを保存します。自分のサイト、または許可のあるサイトだけに使ってください。robots.txt
-        で禁止されたURLは実行しません。
-      </p>
+      <p className="sub">{t("clone.intro")}</p>
       <div className="panel" style={{ marginTop: 12 }}>
-        <Field label="ターゲットURL">
+        <Field label={t("clone.url")}>
           <input
             value={opts.url}
             placeholder="https://example.com/"
@@ -89,7 +88,7 @@ export default function CloneTool() {
           />
         </Field>
         <div className="grid2" style={{ marginTop: 12 }}>
-          <Field label="最大ページ数 (1-20)">
+          <Field label={t("clone.pages")}>
             <input
               type="number"
               min={1}
@@ -98,7 +97,7 @@ export default function CloneTool() {
               onChange={(e) => setOpts({ ...opts, pages: Number(e.target.value) })}
             />
           </Field>
-          <Field label="読込間隔 (秒, 3以上)">
+          <Field label={t("clone.delay")}>
             <input
               type="number"
               min={3}
@@ -107,8 +106,11 @@ export default function CloneTool() {
             />
           </Field>
         </div>
-        <Field label="保存名（clone-out/ 以下のフォルダ名）">
-          <input value={opts.name} onChange={(e) => setOpts({ ...opts, name: e.target.value.trim() })} />
+        <Field label={t("clone.name")}>
+          <input
+            value={opts.name}
+            onChange={(e) => setOpts({ ...opts, name: e.target.value.trim() })}
+          />
         </Field>
         {error && <p className="error">{error}</p>}
       </div>
@@ -119,19 +121,17 @@ export default function CloneTool() {
         {bridge ? (
           <>
             <button type="button" disabled={!command || running} onClick={() => void run()}>
-              ローカルで実行
+              {t("clone.run")}
             </button>
             <button type="button" disabled={!running} onClick={() => abort.current?.abort()}>
-              停止
+              {t("clone.stop")}
             </button>
             <button type="button" disabled={!saved || running} onClick={() => void downloadZip()}>
-              ZIPをダウンロード
+              {t("common.downloadZip")}
             </button>
           </>
         ) : (
-          <p className="sub">
-            実行ボタンは、ローカルで npm run dev を起動したときだけ出ます。下の手順で実行してください。
-          </p>
+          <p className="sub">{t("clone.noBridge")}</p>
         )}
       </div>
 
@@ -152,7 +152,7 @@ export default function CloneTool() {
       )}
 
       <p className="sub" style={{ marginTop: 16 }}>
-        ローカル実行の手順（初回のみ）
+        {t("clone.setupTitle")}
       </p>
       <CodeBlock text={SETUP} filename="setup.sh" />
     </div>

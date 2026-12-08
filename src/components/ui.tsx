@@ -1,4 +1,5 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { downloadBlob } from "@/lib/download";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -65,6 +66,7 @@ export function Tabs<T extends string>(props: {
 }
 
 export function CodeBlock({ text, filename }: { text: string; filename?: string }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     await navigator.clipboard.writeText(text);
@@ -75,11 +77,11 @@ export function CodeBlock({ text, filename }: { text: string; filename?: string 
     <div>
       <div className="row" style={{ marginBottom: 8 }}>
         <Button small variant="ghost" onClick={copy}>
-          {copied ? "コピーしました" : "コピー"}
+          {copied ? t("common.copied") : t("common.copy")}
         </Button>
         {filename && (
           <Button small variant="ghost" onClick={() => downloadBlob(filename, text)}>
-            {filename} を保存
+            {t("common.save", { name: filename })}
           </Button>
         )}
       </div>

@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { Button, CodeBlock, Stat } from "@/components/ui";
+import { useI18n } from "@/i18n/I18nProvider";
 import { diffLines, diffStats } from "./diff";
 
 export default function MergeTool() {
+  const { t } = useI18n();
   const [before, setBefore] = useState("");
   const [after, setAfter] = useState("");
   const [compared, setCompared] = useState<{ before: string; after: string } | null>(null);
@@ -18,7 +20,7 @@ export default function MergeTool() {
     <div className="page">
       <div className="grid2">
         <label className="field">
-          本番コード
+          {t("merge.before")}
           <textarea
             value={before}
             onChange={(e) => setBefore(e.target.value)}
@@ -26,7 +28,7 @@ export default function MergeTool() {
           />
         </label>
         <label className="field">
-          テストコード
+          {t("merge.after")}
           <textarea
             value={after}
             onChange={(e) => setAfter(e.target.value)}
@@ -36,7 +38,7 @@ export default function MergeTool() {
       </div>
       <div className="row" style={{ margin: "16px 0" }}>
         <Button onClick={() => setCompared({ before, after })} disabled={!before && !after}>
-          比較する
+          {t("merge.compare")}
         </Button>
         <Button
           variant="ghost"
@@ -46,28 +48,28 @@ export default function MergeTool() {
             setCompared(null);
           }}
         >
-          クリア
+          {t("common.clear")}
         </Button>
       </div>
       {compared && (
         <>
           <div className="stats">
-            <Stat value={stats.added} label="追加行" />
-            <Stat value={stats.removed} label="削除行" />
+            <Stat value={stats.added} label={t("merge.added")} />
+            <Stat value={stats.removed} label={t("merge.removed")} />
           </div>
-          <h2>変更点</h2>
+          <h2>{t("merge.changes")}</h2>
           <div className="list diff">
             {changes.length ? (
               changes.map((o, i) => (
                 <div key={i} className={o.type}>
-                  {(o.type === "add" ? "+ " : "- ") + (o.text || "(空行)")}
+                  {(o.type === "add" ? "+ " : "- ") + (o.text || t("merge.blankLine"))}
                 </div>
               ))
             ) : (
-              <span className="ok">変更点はありません</span>
+              <span className="ok">{t("merge.noChanges")}</span>
             )}
           </div>
-          <h2>マージ後（テストコードを採用）</h2>
+          <h2>{t("merge.merged")}</h2>
           <CodeBlock text={compared.after} />
         </>
       )}
