@@ -7,5 +7,8 @@ export default defineConfig({
   base: "./",
   plugins: [react(), reflowBridge()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  server: {
+    watch: { ignored: ["**/clone-out/**", "**/sitemap-out/**", "**/rfix-out/**"] },
+  },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });
