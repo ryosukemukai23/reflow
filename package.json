@@ -19,7 +19,8 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test",
     "rfix": "tsx cli/rfix.ts",
-    "clone": "tsx cli/clone.ts"
+    "clone": "tsx cli/clone.ts",
+    "sitecheck": "tsx cli/check.ts"
   },
   "dependencies": {
     "jszip": "^3.10.1",
