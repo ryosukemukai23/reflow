@@ -61,13 +61,13 @@ path-convert の進捗:
 - convert-css.ts: convertCssFile()。convert-zip.ts: convertZip()（JSZip で読み、HTML と CSS を変換、それ以外は元のまま。invalidZip・emptyZip・tooManyEntries・zipTooLarge、unsafeEntryPath・nonUtf8・tooLargeText の警告）。テスト9件を追加
 - 画面（PathConvertTool）接続済み、tools.ts・辞書・usage に登録済み。出力3形式（相対・ルート相対・絶対）× index 形式2種（ファイル・ディレクトリ）を画面で確認。canonical・og:image の絶対URL化、クエリ・ハッシュの保持、外部URLが変わらないこと、ダウンロードZIPの中身（相対＋ディレクトリ形式）を確認済み
 - convert-canonical.test.ts: canonical が3形式×2 index 形式で同じ結果になる回帰テスト6件
-- TypeScript・ESLint・Vitest 全29ファイル、376テスト成功
+- convertZip: missingTarget 警告（参照先がZIPに無い。index.html 補完あり、ファイル×参照先ごとに重複除去）、解凍後サイズ上限 MAX_UNCOMPRESSED_BYTES=300MB（extractedTooLarge。事前は JSZip 内部の _data.uncompressedSize、事後は実サイズで確認）。convertRef に onTarget を追加。テスト7件（convert-zip-checks.test.ts）
+- TypeScript・ESLint・Vitest 全30ファイル、383テスト成功
 - git diff --check 成功
 
 path-convert の未完了作業:
 
-- missingTarget 警告（resolveTarget の戻り値の形式を確認してから）
-- ZIP爆弾対策（解凍後サイズの上限。現状は入力100MBの上限のみ）
+- missingTarget 警告・解凍後サイズ上限の画面での動作確認（存在しない画像を参照する ZIP、トップフォルダ付き ZIP）
 
 未確認:
 

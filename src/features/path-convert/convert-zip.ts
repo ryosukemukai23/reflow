@@ -4,6 +4,7 @@ import {
   HTML_EXTENSIONS,
   MAX_ENTRIES,
   MAX_TEXT_BYTES,
+  MAX_UNCOMPRESSED_BYTES,
   MAX_ZIP_BYTES,
 } from "./constants";
 import { convertCssFile } from "./convert-css";
@@ -11,6 +12,14 @@ import { convertHtmlFile, type ConvertFileResult } from "./convert-file";
 import type { Change, ConvertOptions, ConvertResult, Warning, ZipErrorCode } from "./types";
 
 export type ConvertZipResult = ConvertResult & { output: Uint8Array };
+
+export type ConvertZipLimits = { maxUncompressedBytes?: number };
+
+export function targetExists(target: string, files: ReadonlySet<string>): boolean {
+  if (target === "") return files.has("index.html") || files.has("index.htm");
+  if (target.endsWith("/")) return files.has(target + "index.html") || files.has(target + "index.htm");
+  return files.has(target) || files.has(target + "/index.html") || files.has(target + "/index.htm");
+}
 
 export class ZipConvertError extends Error {
   readonly code: ZipErrorCode;
@@ -46,6 +55,7 @@ function decodeUtf8(bytes: Uint8Array): string | null {
 export async function convertZip(
   data: Uint8Array | ArrayBuffer,
   opts: ConvertOptions,
+  limits: ConvertZipLimits = {},
 ): Promise<ConvertZipResult> {
   if (data.byteLength > MAX_ZIP_BYTES) throw new ZipConvertError("zipTooLarge");
 
@@ -59,6 +69,18 @@ export async function convertZip(
   const entries = Object.values(zip.files).filter((e) => !e.dir);
   if (entries.length === 0) throw new ZipConvertError("emptyZip");
   if (entries.length > MAX_ENTRIES) throw new ZipConvertError("tooManyEntries");
+
+  const limit = limits.maxUncompressedBytes ?? MAX_UNCOMPRESSED_BYTES;
+  let declared = 0;
+  for (const e of entries) {
+    const size = (e as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize;
+    if (typeof size === "number") declared += size;
+  }
+  if (declared > limit) throw new ZipConvertError("extractedTooLarge");
+
+  const fileSet = new Set(entries.map((e) => e.name));
+  const seenMissing = new Set<string>();
+  let total = 0;
 
   const out = new JSZip();
   const changes: Change[] = [];
@@ -74,6 +96,8 @@ export async function convertZip(
     }
 
     const bytes = await entry.async("uint8array");
+    total += bytes.length;
+    if (total > limit) throw new ZipConvertError("extractedTooLarge");
     let result: Uint8Array = bytes;
     const kind = kindOf(entry.name);
 
@@ -85,10 +109,17 @@ export async function convertZip(
         if (text === null) {
           warnings.push({ code: "nonUtf8", file: entry.name });
         } else {
+          const onTarget = (target: string) => {
+            if (targetExists(target, fileSet)) return;
+            const key = entry.name + "\0" + target;
+            if (seenMissing.has(key)) return;
+            seenMissing.add(key);
+            warnings.push({ code: "missingTarget", file: entry.name, detail: "/" + target });
+          };
           const r: ConvertFileResult =
             kind === "html"
-              ? convertHtmlFile(text, entry.name, opts)
-              : convertCssFile(text, entry.name, opts);
+              ? convertHtmlFile(text, entry.name, opts, onTarget)
+              : convertCssFile(text, entry.name, opts, onTarget);
           changes.push(...r.changes);
           warnings.push(...r.warnings);
           counts.html += r.counts.html;

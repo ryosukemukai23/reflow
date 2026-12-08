@@ -8,6 +8,7 @@ import type { ConvertOptions } from "./types";
 
 type ConvertRefOptions = {
   forceAbsolute?: boolean;
+  onTarget?: (target: string) => void;
 };
 
 export function convertRef(
@@ -36,6 +37,8 @@ export function convertRef(
   });
 
   if (resolved === null) return null;
+
+  refOptions.onTarget?.(resolved);
 
   const target = applyIndexMode(resolved, opts.indexMode);
 

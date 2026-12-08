@@ -8,7 +8,12 @@ import type { Change, ConvertOptions, ConvertResult, Edit, Warning } from "./typ
 
 export type ConvertFileResult = ConvertResult & { text: string };
 
-export function convertHtmlFile(html: string, file: string, opts: ConvertOptions): ConvertFileResult {
+export function convertHtmlFile(
+  html: string,
+  file: string,
+  opts: ConvertOptions,
+  onTarget?: (target: string) => void,
+): ConvertFileResult {
   const scan = scanHtml(html);
   const refs = scanRefs(html, scan, { inlineStyle: opts.convertInlineStyle });
 
@@ -17,7 +22,10 @@ export function convertHtmlFile(html: string, file: string, opts: ConvertOptions
   const counts = { html: 0, css: 0, inline: 0, total: 0 };
 
   for (const ref of refs) {
-    const out = convertRef(ref.value, file, opts, ref.forceAbsolute ? { forceAbsolute: true } : {});
+    const out = convertRef(ref.value, file, opts, {
+      ...(ref.forceAbsolute ? { forceAbsolute: true } : {}),
+      onTarget,
+    });
     if (out === null) continue;
     edits.push({ start: ref.start, end: ref.end, text: out });
     changes.push({ file, source: ref.source, before: ref.value, after: out });

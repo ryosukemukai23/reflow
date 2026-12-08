@@ -24,6 +24,7 @@ const ERR_KEY: Record<ZipErrorCode, MessageKey> = {
   emptyZip: "pathConvert.err.emptyZip",
   tooManyEntries: "pathConvert.err.tooManyEntries",
   zipTooLarge: "pathConvert.err.zipTooLarge",
+  extractedTooLarge: "pathConvert.err.extractedTooLarge",
 };
 const WARN_KEY: Record<WarningCode, MessageKey> = {
   baseTag: "pathConvert.warn.baseTag",
@@ -200,6 +201,12 @@ export default function PathConvertTool() {
                 {result.warnings.map((w, i) => (
                   <div key={i}>
                     <code>{w.file}</code> {t(WARN_KEY[w.code])}
+                    {w.detail && (
+                      <>
+                        {" "}
+                        <code>{w.detail}</code>
+                      </>
+                    )}
                   </div>
                 ))}
               </div>

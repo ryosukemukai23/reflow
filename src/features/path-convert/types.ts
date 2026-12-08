@@ -49,7 +49,12 @@ export type Warning = {
   detail?: string;
 };
 
-export type ZipErrorCode = "invalidZip" | "emptyZip" | "tooManyEntries" | "zipTooLarge";
+export type ZipErrorCode =
+  | "invalidZip"
+  | "emptyZip"
+  | "tooManyEntries"
+  | "zipTooLarge"
+  | "extractedTooLarge";
 
 export type Counts = {
   html: number;

@@ -13,3 +13,5 @@ export const MAX_ZIP_BYTES = 100 * 1024 * 1024;
 export const MAX_ENTRIES = 5000;
 
 export const MAX_TEXT_BYTES = 5 * 1024 * 1024;
+
+export const MAX_UNCOMPRESSED_BYTES = 300 * 1024 * 1024;
