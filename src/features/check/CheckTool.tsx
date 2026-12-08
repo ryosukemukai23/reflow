@@ -29,6 +29,9 @@ const CODE_KEY: Record<FindingCode, MessageKey> = {
   noindex: "check.code.noindex",
   "test-url": "check.code.test-url",
   "horizontal-scroll": "check.code.horizontal-scroll",
+  "meta-missing": "check.code.meta-missing",
+  "meta-duplicate": "check.code.meta-duplicate",
+  "img-alt-missing": "check.code.img-alt-missing",
   "robots-skipped": "check.code.robots-skipped",
 };
 

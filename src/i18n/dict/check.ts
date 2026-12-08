@@ -1,7 +1,7 @@
 export const ja = {
   "tool.check": "公開前チェック",
   "check.intro":
-    "URLを指定して、公開前の事故（リンク切れ・読み込み失敗、noindex の残り、テストURLの残り、横スクロール）を調べます。通常の GET で分かる範囲だけを確認し、攻撃的な試行はしません。",
+    "URLを指定して、公開前の事故（リンク切れ・読み込み失敗、noindex の残り、テストURLの残り、横スクロール、title・description・OGP の抜けと重複、alt の抜け）を調べます。通常の GET で分かる範囲だけを確認し、攻撃的な試行はしません。",
   "check.consent": "自分が管理しているサイト、または許可を得たサイトです",
   "check.url": "ターゲットURL",
   "check.pages": "巡回するページ数 (1-20)",
@@ -28,13 +28,16 @@ export const ja = {
   "check.code.noindex": "noindex が残っている",
   "check.code.test-url": "テストURLが残っている",
   "check.code.horizontal-scroll": "横スクロール",
+  "check.code.meta-missing": "メタ情報が無い",
+  "check.code.meta-duplicate": "メタ情報が重複している",
+  "check.code.img-alt-missing": "alt が無い画像がある",
   "check.code.robots-skipped": "robots.txt により対象外",
 } as const;
 
 export const en: Record<keyof typeof ja, string> = {
   "tool.check": "Pre-launch Check",
   "check.intro":
-    "Enter a URL to find pre-launch mistakes: broken links and failed loads, leftover noindex, leftover test URLs and horizontal scroll. It only checks what plain GET requests reveal and makes no attack attempts.",
+    "Enter a URL to find pre-launch mistakes: broken links and failed loads, leftover noindex, leftover test URLs, horizontal scroll, missing or duplicate title/description/OGP, and missing alt. It only checks what plain GET requests reveal and makes no attack attempts.",
   "check.consent": "This is a site I manage, or I have permission to check it",
   "check.url": "Target URL",
   "check.pages": "Pages to visit (1-20)",
@@ -61,5 +64,8 @@ export const en: Record<keyof typeof ja, string> = {
   "check.code.noindex": "noindex is still set",
   "check.code.test-url": "Test URL left in the page",
   "check.code.horizontal-scroll": "Horizontal scroll",
+  "check.code.meta-missing": "Missing meta tag",
+  "check.code.meta-duplicate": "Duplicate meta tag",
+  "check.code.img-alt-missing": "Images without alt",
   "check.code.robots-skipped": "Skipped by robots.txt",
 };

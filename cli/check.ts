@@ -5,10 +5,13 @@ import {
   exitCode,
   findTestUrls,
   hasHorizontalScroll,
+  duplicateMeta,
   hasNoindex,
+  metaFindings,
   resourceSeverity,
   type Finding,
   type FindingCode,
+  type PageMeta,
 } from "../src/features/check/rules";
 import { loadRobots } from "./robots";
 
@@ -59,6 +62,24 @@ const WIDTH_SRC = `(() => {
   return { iw: iw, sw: sw, wide: wide };
 })()`;
 
+const META_SRC = `(() => {
+  var q = function (sel, attr) {
+    var e = document.querySelector(sel);
+    return e ? (e.getAttribute(attr) || "") : "";
+  };
+  var imgs = Array.prototype.filter.call(document.querySelectorAll("img"), function (i) {
+    return !i.hasAttribute("alt");
+  });
+  return {
+    title: document.title || "",
+    description: q('meta[name="description" i]', "content"),
+    ogTitle: q('meta[property="og:title"]', "content"),
+    ogDescription: q('meta[property="og:description"]', "content"),
+    ogImage: q('meta[property="og:image"]', "content"),
+    imgWithoutAlt: imgs.length
+  };
+})()`;
+
 const LABEL: Record<FindingCode, string> = {
   "page-http-error": "ページがエラー",
   "page-load-failed": "ページを読み込めない",
@@ -67,6 +88,9 @@ const LABEL: Record<FindingCode, string> = {
   noindex: "noindex が残っている",
   "test-url": "テストURLが残っている",
   "horizontal-scroll": "横スクロール",
+  "meta-missing": "メタ情報が無い",
+  "meta-duplicate": "メタ情報が重複",
+  "img-alt-missing": "alt が無い画像",
   "robots-skipped": "robots.txt により対象外",
 };
 
@@ -106,6 +130,7 @@ async function main(): Promise<void> {
   const findings: Finding[] = [];
   const add = (f: Finding) => findings.push(f);
   const visited = new Set<string>();
+  const metas: { url: string; meta: PageMeta }[] = [];
   let linksChecked = 0;
 
   try {
@@ -173,6 +198,11 @@ async function main(): Promise<void> {
             detail: xRobots && hasNoindex([], xRobots) ? "X-Robots-Tag: " + xRobots : info.robots.join(" | "),
           });
         }
+        if (status > 0 && status < 400) {
+          const meta = (await page.evaluate(META_SRC)) as PageMeta;
+          metas.push({ url, meta });
+          for (const f of metaFindings(url, meta)) add(f);
+        }
         for (const u of findTestUrls(info.raw, testHosts).slice(0, 20)) {
           add({ code: "test-url", severity: "warn", url, detail: u });
         }
@@ -234,6 +264,7 @@ async function main(): Promise<void> {
     await browser.close();
   }
 
+  for (const f of duplicateMeta(metas)) findings.push(f);
   const list = dedupe(findings);
   const counts = countBySeverity(list);
   if (asJson) {

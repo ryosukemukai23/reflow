@@ -110,3 +110,45 @@ describe("dedupe / counts / exitCode", () => {
     expect(exitCode([])).toBe(0);
   });
 });
+
+describe("metaFindings / duplicateMeta", () => {
+  const full = {
+    title: "Top",
+    description: "desc",
+    ogTitle: "t",
+    ogDescription: "d",
+    ogImage: "https://a.com/o.png",
+    imgWithoutAlt: 0,
+  };
+
+  it("揃っていれば指摘なし", async () => {
+    const { metaFindings } = await import("./rules");
+    expect(metaFindings("https://a.com/", full)).toEqual([]);
+  });
+
+  it("欠落と alt 抜けを検出する（空白だけも欠落）", async () => {
+    const { metaFindings } = await import("./rules");
+    const r = metaFindings("https://a.com/", {
+      ...full,
+      description: "  ",
+      ogImage: "",
+      imgWithoutAlt: 3,
+    });
+    expect(r.map((f) => f.code + ":" + f.detail)).toEqual([
+      "meta-missing:description",
+      "meta-missing:og:image",
+      "img-alt-missing:3",
+    ]);
+  });
+
+  it("同じ title / description を持つページを重複として出す", async () => {
+    const { duplicateMeta } = await import("./rules");
+    const r = duplicateMeta([
+      { url: "https://a.com/", meta: full },
+      { url: "https://a.com/b", meta: { ...full, description: "other" } },
+      { url: "https://a.com/c", meta: { ...full, title: "", description: "" } },
+    ]);
+    expect(r).toHaveLength(2);
+    expect(r.every((f) => f.detail?.startsWith("title:"))).toBe(true);
+  });
+});

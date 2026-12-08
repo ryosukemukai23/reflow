@@ -8,6 +8,9 @@ export type FindingCode =
   | "noindex"
   | "test-url"
   | "horizontal-scroll"
+  | "meta-missing"
+  | "meta-duplicate"
+  | "img-alt-missing"
   | "robots-skipped";
 
 export interface Finding {
@@ -87,4 +90,64 @@ export function countBySeverity(findings: readonly Finding[]): Record<Severity, 
 
 export function exitCode(findings: readonly Finding[]): 0 | 1 {
   return findings.some((f) => f.severity === "error") ? 1 : 0;
+}
+
+export interface PageMeta {
+  title: string;
+  description: string;
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
+  imgWithoutAlt: number;
+}
+
+export function metaFindings(url: string, m: PageMeta): Finding[] {
+  const out: Finding[] = [];
+  const missing: [string, string][] = [
+    ["title", m.title],
+    ["description", m.description],
+    ["og:title", m.ogTitle],
+    ["og:description", m.ogDescription],
+    ["og:image", m.ogImage],
+  ];
+  for (const [name, value] of missing) {
+    if (!value.trim()) out.push({ code: "meta-missing", severity: "warn", url, detail: name });
+  }
+  if (m.imgWithoutAlt > 0) {
+    out.push({
+      code: "img-alt-missing",
+      severity: "warn",
+      url,
+      detail: String(m.imgWithoutAlt),
+    });
+  }
+  return out;
+}
+
+export function duplicateMeta(pages: readonly { url: string; meta: PageMeta }[]): Finding[] {
+  const out: Finding[] = [];
+  const keys: ["title" | "description", string][] = [
+    ["title", "title"],
+    ["description", "description"],
+  ];
+  for (const [field, label] of keys) {
+    const groups = new Map<string, string[]>();
+    for (const pg of pages) {
+      const value = pg.meta[field].trim();
+      if (!value) continue;
+      groups.set(value, [...(groups.get(value) ?? []), pg.url]);
+    }
+    for (const [value, urls] of groups) {
+      if (urls.length < 2) continue;
+      for (const u of urls) {
+        out.push({
+          code: "meta-duplicate",
+          severity: "warn",
+          url: u,
+          detail: label + ": " + value.slice(0, 60),
+        });
+      }
+    }
+  }
+  return out;
 }
