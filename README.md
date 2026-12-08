@@ -106,13 +106,13 @@ clone の仕様:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] 公開URL（https://reflow-ashen.vercel.app/）で、English ボタン・Privacy Scanner・5ツールの英語表示を確認する（2026-12-08 に push 済み。公開URLでの確認は未記録）。
-2. [ ] J ヘルスチェックの続き: bridge に cmd=check を足す（引数は clone と同じく厳しく検査し、§5 の許可リストに追加）。画面（日英。指摘コードを t() で表示）。Vercel 上では実行ボタンを出さず、手順だけ表示する。
-3. [ ] J の次の範囲: メタ情報（title/description/OGP）、sitemap（R）、alt 抜けなど。AB セキュリティチェックは別に着手する。
-4. [ ] clone の改善: srcset、インライン style の url()。
-5. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
-6. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
-7. [ ] 開発ツールの更新を検討（vitest 2→5、vite 5→8。破壊的変更あり）。別ブランチで npm run check と npm run dev、clone の画面実行を確認してから入れる。npm audit fix --force は使わない。
+1. [ ] 公開URL（https://reflow-ashen.vercel.app/）で、English ボタン・Privacy Scanner・5ツールの英語表示を確認する。あわせて、公開前チェック（#check）の画面が出ること、実行ボタンが出ず手順だけが表示されることを確認する（push 後。公開URLでの確認は未記録）。
+2. [ ] J の次の範囲: メタ情報（title/description/OGP）、sitemap（R）、alt 抜けなど。AB セキュリティチェックは別に着手する。check で /record/ の 404 が出た件（test.medibody.info。未公開ページか、直す対象か）は RYOSUKE の判断待ち。
+3. [ ] clone の改善: srcset、インライン style の url()。
+4. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
+5. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
+6. [ ] 開発ツールの更新を検討（vitest 2→5、vite 5→8。破壊的変更あり）。別ブランチで npm run check と npm run dev、clone の画面実行を確認してから入れる。npm audit fix --force は使わない。
+7. [ ] GitHub Actions の Node.js 20 非推奨警告への対応（actions/checkout、actions/setup-node のバージョンを上げる。新しい版の存在は未確認なので、公式の最新版を確認してから）。
 
 ## 5. 落とし穴
 
