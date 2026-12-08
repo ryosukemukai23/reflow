@@ -67,7 +67,7 @@
 - cli/clone.ts: URL保存 CLI（Playwright）
 - cli/check.ts: 公開前チェック CLI（npm run sitecheck -- <URL> [--pages 5] [--delay 5] [--links 30] [--widths 375,768,1280] [--test-host a,b] [--json]）。判定ロジックは src/features/check/rules.ts（純粋関数 + rules.test.ts）。指摘は日本語の文ではなくコード（FindingCode）で持つ。終了コードは error があれば1、なければ0、実行エラーは2
 - cli/robots.ts: robots.txt の判定（check.ts 用）。clone.ts には同じ処理が残っていて、まだ共通化していない
-- cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping、/__reflow/run（clone の実行）、GET /__reflow/zip?name=<保存名>（clone-out/<保存名>/ を ZIP で返す）を足す。Web 画面から clone をローカル実行し、結果を ZIP で受け取る
+- cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping、/__reflow/run（clone と check の実行。check は --json で出力）、GET /__reflow/zip?name=<保存名>（clone-out/<保存名>/ を ZIP で返す）を足す。Web 画面から clone をローカル実行し、結果を ZIP で受け取る
 
 ツール一覧:
 
@@ -76,7 +76,7 @@
 - cleanup: 未使用CSS/画像/JSの検出、SCSS分割
 - resize: 画像の一括リサイズ
 - merge: 行単位LCS差分
-- check: 公開前チェック（CLI のみ。bridge と画面は未着手）。リンク切れ・読み込み失敗、noindex（meta と X-Robots-Tag）、テストURLの残り、3幅の横スクロールを検出する
+- check: 公開前チェック（CLI + bridge + 画面 src/features/check/CheckTool.tsx、日英対応。画面の実行ボタンは dev のときだけ表示し、実行前に「自分が管理するサイト、または許可を得たサイト」への同意チェックが要る）。リンク切れ・読み込み失敗、noindex（meta と X-Robots-Tag）、テストURLの残り、3幅の横スクロールを検出する
 - clone: URLを指定してHTML・CSS・JS・画像・フォントを保存し、パスをローカルに書き換える。画面（features/clone）はコマンド表示、dev 時のみ「ローカルで実行」ボタンと出力欄を表示する
 
 clone の仕様:
@@ -98,6 +98,8 @@ clone の仕様:
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
 - 画面の目視確認は、clone の動作と、cleanup・resize・merge の使い方の表示のみ。Privacy Scanner の日本語表示は確認済み（2026-12-08）。全ツールの英語表示も確認済み（2026-12-08）。cleanup・resize・merge の機能本体は未確認。
 - check CLI は2026-12-08に実機確認済み。意図的に引っかかるHTML（noindex、テストURL2件、900px要素）で、noindex・test-url・横スクロール（375/768で検出、1280で非検出）が出ることを確認。example.com は指摘0件。test.medibody.info では noindex（X-Robots-Tag）が3ページで出た。
+- check の画面は2026-12-08に目視確認済み（RYOSUKE）。example.com は「指摘なし」。test.medibody.info（5ページ・リンク5件）は noindex 5件と、/record/ の 404（リンク切れ）1件が「重大」に出た。English に切り替えても結果が残り、ラベルだけ切り替わる。ftp://x で赤字のエラーが出て、同意があっても実行ボタンは押せない。同意を外すと押せない。
+- CI は .github/workflows/ci.yml だけ（deploy なし。公開は Vercel）。539ccdb の実行は成功。Node.js 20 の非推奨警告のみ残っている。
 - check の未確認: 接続エラーの再試行（1回再試行し、それでも接続できなければ warn）は、npm run check の通過のみで、実際の切断での動作は未確認。初回の実行では、profile/ と golf/ で ECONNRESET が起きたが、2回目は再現しなかった（原因は未確認）。リンク切れが 404 で出るケース、本番サイトでの誤検出の有無も未確認。
 - rfix CLI の実機テストは未確認。
 - npm audit は6件（moderate 3、high 1、critical 2）。すべて開発ツール（vitest、vite、esbuild、tinypool）の依存で、npm audit --omit=dev は0件。本番のコードには影響しない。直すには vitest 2→5、vite 5→8 のメジャー更新が要るため、今は見送り（2026-12-07 判断）。
@@ -118,8 +120,8 @@ clone の仕様:
 - Playwright / Puppeteer はブラウザ内で動かない。CLI 側に置く。
 - 検査関数は inspect.page.js に1か所だけ定義し、iframe と Playwright が同じソースを評価する（import 禁止の自己完結関数）。
 - Web UI の iframe 検証は sandbox でスクリプトを実行しない。外部CSS・JSは読み込まれない。
-- cli/bridge.ts は任意コマンド実行の口にしない。許可は clone の実行と、clone-out/<英数字> の ZIP 取得だけ（名前は /^\w[\w-]{0,39}$/ で検査し、.. や / は通さない）。引数は検証して spawn の配列で渡す（shell 不使用）。保存先は clone-out/<英数字> に固定。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
-- bridge は dev サーバー専用（apply: serve）。ビルド後・Pages には含まれない。Pages では実行ボタンが出ず、コマンドと手順だけが表示される。
+- cli/bridge.ts は任意コマンド実行の口にしない。許可は clone の実行、clone-out/<英数字> の ZIP 取得、check の実行だけ（ZIP の名前は /^\w[\w-]{0,39}$/ で検査し、.. や / は通さない）。引数は検証して spawn の配列で渡す（shell 不使用）。clone の保存先は clone-out/<英数字> に固定。check に画面から渡せる引数は url、pages（1〜20）、delay（3〜600秒）、links（0〜100）の4つだけで、widths と --test-host は渡せない（既定値）。実行の排他（running）は clone と check で共有する。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
+- bridge は dev サーバー専用（apply: serve）。ビルド後・公開版（Vercel）には含まれない。公開版では実行ボタンが出ず、コマンドと手順だけが表示される。
 - Vite が clone-out/ を監視すると、保存のたびにページがリロードされる。vite.config.ts の server.watch.ignored を外さない。
 - clone-out/ は ESLint の対象外にする（package.json の lint に --ignore-pattern 'clone-out/**'）。保存したサイトの minify 済み JS で数千件のエラーが出て npm run check が落ちた。
 - 同じ保存名で clone を再実行すると、中身が上書きされる。残したいものは保存名を変えるか、先にコピーする。
