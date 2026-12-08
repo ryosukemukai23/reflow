@@ -7,7 +7,8 @@ export type ExcludeReason =
   | "http-error"
   | "redirect-external"
   | "noindex"
-  | "canonical-other";
+  | "canonical-other"
+  | "redirect";
 
 export const DEFAULT_PAGES = 50;
 export const MAX_PAGES = 200;
@@ -136,4 +137,105 @@ export function buildSitemap(urls: readonly string[]): string {
     (body ? body + "\n" : "") +
     "</urlset>\n"
   );
+}
+
+export const MAX_SITEMAP_FILES = 20;
+
+export interface ExcludedEntry {
+  url: string;
+  reason: ExcludeReason;
+  detail?: string;
+}
+
+export function parseRobotsSitemaps(text: string, base: string): string[] {
+  const out: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const m = /^\s*sitemap\s*:\s*(\S+)/i.exec(line);
+    if (!m || !m[1]) continue;
+    const u = normalizeUrl(m[1], base);
+    if (u && !out.includes(u)) out.push(u);
+  }
+  return out;
+}
+
+export function unescapeXml(s: string): string {
+  return s
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+export interface ParsedSitemap {
+  kind: "urlset" | "index" | "unknown";
+  locs: string[];
+}
+
+export function parseSitemapXml(xml: string): ParsedSitemap {
+  const kind = /<sitemapindex\b/i.test(xml)
+    ? "index"
+    : /<urlset\b/i.test(xml)
+      ? "urlset"
+      : "unknown";
+  const locs: string[] = [];
+  for (const m of xml.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)) {
+    let v = m[1] ?? "";
+    const c = /^<!\[CDATA\[([\s\S]*)\]\]>$/.exec(v);
+    v = c ? (c[1] ?? "") : unescapeXml(v);
+    v = v.trim();
+    if (v) locs.push(v);
+  }
+  return { kind, locs };
+}
+
+export interface CompareInput {
+  existing: readonly string[];
+  included: readonly string[];
+  excluded: readonly ExcludedEntry[];
+  linked: ReadonlySet<string>;
+  host: string;
+}
+
+export interface CompareResult {
+  matched: number;
+  excluded: ExcludedEntry[];
+  added: string[];
+  orphan: string[];
+  unchecked: string[];
+  external: string[];
+}
+
+export function compareSitemaps(i: CompareInput): CompareResult {
+  const ex = new Set<string>();
+  for (const raw of i.existing) {
+    const u = normalizeUrl(raw);
+    if (u) ex.add(u);
+  }
+  const inc = new Set(i.included);
+  const exc = new Map(i.excluded.map((e) => [e.url, e] as const));
+  const r: CompareResult = {
+    matched: 0,
+    excluded: [],
+    added: [],
+    orphan: [],
+    unchecked: [],
+    external: [],
+  };
+  for (const u of ex) {
+    if (new URL(u).host !== i.host) {
+      r.external.push(u);
+      continue;
+    }
+    const e = exc.get(u);
+    if (inc.has(u)) r.matched++;
+    else if (e) r.excluded.push(e);
+    else {
+      r.unchecked.push(u);
+      continue;
+    }
+    if (!i.linked.has(u)) r.orphan.push(u);
+  }
+  for (const u of i.included) if (!ex.has(u)) r.added.push(u);
+  return r;
 }

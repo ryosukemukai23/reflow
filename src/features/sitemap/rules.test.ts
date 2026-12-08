@@ -102,3 +102,49 @@ describe("出力", () => {
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
   });
 });
+
+describe("既存 sitemap の読み取りと比較", () => {
+  it("robots.txt の Sitemap 行を読む（大文字小文字・重複・相対）", async () => {
+    const { parseRobotsSitemaps } = await import("./rules");
+    const txt = "User-agent: *\nDisallow:\nSitemap: https://a.com/s.xml\nsitemap: /s2.xml\nSITEMAP: https://a.com/s.xml\n";
+    expect(parseRobotsSitemaps(txt, "https://a.com")).toEqual([
+      "https://a.com/s.xml",
+      "https://a.com/s2.xml",
+    ]);
+  });
+
+  it("urlset と index を見分け、loc を読む（&amp; と CDATA、image:loc は数えない）", async () => {
+    const { parseSitemapXml } = await import("./rules");
+    const set = parseSitemapXml(
+      '<urlset><url><loc>https://a.com/?a=1&amp;b=2</loc><image:image><image:loc>https://a.com/i.png</image:loc></image:image></url><url><loc><![CDATA[https://a.com/x/]]></loc></url></urlset>',
+    );
+    expect(set).toEqual({ kind: "urlset", locs: ["https://a.com/?a=1&b=2", "https://a.com/x/"] });
+    const idx = parseSitemapXml("<sitemapindex><sitemap><loc>https://a.com/p.xml</loc></sitemap></sitemapindex>");
+    expect(idx).toEqual({ kind: "index", locs: ["https://a.com/p.xml"] });
+    expect(parseSitemapXml("<html></html>").kind).toBe("unknown");
+  });
+
+  it("5種類に振り分ける", async () => {
+    const { compareSitemaps } = await import("./rules");
+    const r = compareSitemaps({
+      existing: [
+        "https://a.com/",
+        "https://a.com/old/",
+        "https://a.com/hidden/",
+        "https://a.com/far/",
+        "https://old.com/x",
+        "https://a.com/#top",
+      ],
+      included: ["https://a.com/", "https://a.com/hidden/", "https://a.com/new/"],
+      excluded: [{ url: "https://a.com/old/", reason: "http-error", detail: "404" }],
+      linked: new Set(["https://a.com/", "https://a.com/new/", "https://a.com/old/"]),
+      host: "a.com",
+    });
+    expect(r.matched).toBe(2);
+    expect(r.excluded).toEqual([{ url: "https://a.com/old/", reason: "http-error", detail: "404" }]);
+    expect(r.added).toEqual(["https://a.com/new/"]);
+    expect(r.orphan).toEqual(["https://a.com/hidden/"]);
+    expect(r.unchecked).toEqual(["https://a.com/far/"]);
+    expect(r.external).toEqual(["https://old.com/x"]);
+  });
+});
