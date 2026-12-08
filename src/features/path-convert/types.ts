@@ -39,7 +39,8 @@ export type WarningCode =
   | "missingTarget"
   | "nonUtf8"
   | "unsafeEntryPath"
-  | "tooLargeText";
+  | "tooLargeText"
+  | "conditionalComment";
 
 export type Warning = {
   code: WarningCode;
