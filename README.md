@@ -93,6 +93,7 @@ path-convert の進捗:
 - page.evaluate に関数を渡すと __name エラーになる。評価コードは文字列で渡す
 - vite.config.ts の server.watch.ignored（clone-out・sitemap-out・rfix-out）を外さない。出力先を増やしたらここと .gitignore に足す
 - npm run dev を --host で外部に公開しない
+- vercel.json の CSP は、index.html のインライン script（テーマ判定）の sha256 を script-src に入れている。この script を1文字でも変えるとハッシュが変わり、公開版が真っ白になる。変えたら npm run build のあと dist/index.html から再計算して vercel.json を更新する。CSP は dev・vite preview では効かない（本番のみ）
 
 ## seccheck CLI
 
