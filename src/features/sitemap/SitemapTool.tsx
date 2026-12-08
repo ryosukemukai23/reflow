@@ -230,7 +230,15 @@ export default function SitemapTool() {
             </Button>
           </>
         ) : (
-          <p className="sub">{t("sitemap.noBridge")}</p>
+          <div>
+            <p className="sub">{t("sitemap.noBridge.why")}</p>
+            <ol className="sub">
+              <li>{t("sitemap.noBridge.step1")}</li>
+              <li>{t("sitemap.noBridge.step2")}</li>
+              <li>{t("sitemap.noBridge.step3")}</li>
+            </ol>
+            <p className="sub">{t("sitemap.noBridge.devHint")}</p>
+          </div>
         )}
       </div>
 

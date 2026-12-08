@@ -177,7 +177,15 @@ export default function CheckTool() {
             </Button>
           </>
         ) : (
-          <p className="sub">{t("check.noBridge")}</p>
+          <div>
+            <p className="sub">{t("check.noBridge.why")}</p>
+            <ol className="sub">
+              <li>{t("check.noBridge.step1")}</li>
+              <li>{t("check.noBridge.step2")}</li>
+              <li>{t("check.noBridge.step3")}</li>
+            </ol>
+            <p className="sub">{t("check.noBridge.devHint")}</p>
+          </div>
         )}
       </div>
 

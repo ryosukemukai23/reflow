@@ -131,7 +131,15 @@ export default function CloneTool() {
             </button>
           </>
         ) : (
-          <p className="sub">{t("clone.noBridge")}</p>
+          <div>
+            <p className="sub">{t("clone.noBridge.why")}</p>
+            <ol className="sub">
+              <li>{t("clone.noBridge.step1")}</li>
+              <li>{t("clone.noBridge.step2")}</li>
+              <li>{t("clone.noBridge.step3")}</li>
+            </ol>
+            <p className="sub">{t("clone.noBridge.devHint")}</p>
+          </div>
         )}
       </div>
 

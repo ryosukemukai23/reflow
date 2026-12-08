@@ -7,8 +7,16 @@ export const ja = {
   "clone.name": "保存名（clone-out/ 以下のフォルダ名）",
   "clone.run": "ローカルで実行",
   "clone.stop": "停止",
-  "clone.noBridge":
-    "実行ボタンは、ローカルで npm run dev を起動したときだけ出ます。下の手順で実行してください。",
+  "clone.noBridge.why":
+    "他サイトの取得はブラウザの中ではできないため、この公開版では実行できません。お使いのPCのターミナルで実行します。",
+  "clone.noBridge.step1":
+    "まだ用意していない場合（初回のみ）：下の「ローカル実行の手順」を上から順に実行して、reflow をお使いのPCに用意します。",
+  "clone.noBridge.step2":
+    "上のコマンドをコピーして、ターミナルで reflow フォルダの中（cd reflow）から実行します。",
+  "clone.noBridge.step3":
+    "保存されたサイトは、reflow フォルダの clone-out/ 以下（上で指定した保存名のフォルダ）に入ります。",
+  "clone.noBridge.devHint":
+    "かんたんな方法：手順の最後の npm run dev を実行して、表示されたURLをブラウザで開くと、この画面の「ローカルで実行」ボタンから直接実行できます。",
   "clone.setupTitle": "ローカル実行の手順（初回のみ）",
   "clone.noStream": "ストリームを取得できません",
   "clone.errUrlScheme": "http(s) のURLを入力してください",
@@ -27,8 +35,16 @@ export const en: Record<keyof typeof ja, string> = {
   "clone.name": "Save name (folder name under clone-out/)",
   "clone.run": "Run locally",
   "clone.stop": "Stop",
-  "clone.noBridge":
-    "The run button only appears when you start npm run dev locally. Follow the steps below instead.",
+  "clone.noBridge.why":
+    "Fetching other sites cannot be done inside the browser, so this public version cannot run it. Run it in a terminal on your own computer.",
+  "clone.noBridge.step1":
+    "If you have not set it up yet (first time only): run the steps under Steps to run locally from top to bottom to get reflow on your computer.",
+  "clone.noBridge.step2":
+    "Copy the command above and run it in a terminal from inside the reflow folder (cd reflow).",
+  "clone.noBridge.step3":
+    "The saved site goes under clone-out/ in the reflow folder, in the folder named by the save name above.",
+  "clone.noBridge.devHint":
+    "Easier way: run npm run dev, the last step, and open the URL it shows in your browser. You can then run it from the Run locally button on this screen.",
   "clone.setupTitle": "Steps to run locally (first time only)",
   "clone.noStream": "Could not get the output stream",
   "clone.errUrlScheme": "Enter an http(s) URL",

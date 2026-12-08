@@ -45,6 +45,7 @@
 - check: 公開前チェック。CLI・bridge・画面とも確認済み
 - sitemap: CLI・既存 sitemap との比較・bridge・画面とも確認済み
 - responsive-fix: 画面は削除。CLI の rfix は残す（実機テスト未確認）
+- clone / check / sitemap: 公開版（bridge なし）の説明を、理由・手順1〜3・npm run dev のかんたんな方法に書き換え（見た目は未確認）
 - path-convert: T パス形式の一括変換を実装中。ブラウザ内でのHTML参照変換を想定
 
 path-convert の進捗:
