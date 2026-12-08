@@ -60,10 +60,8 @@ reflow の目的の一つは、転職の面接で見せるポートフォリオ�
   - 案件ごとの設定保存は O（修正ルールの保存）と共通の仕組みにする
 - U. フロント以外の広がり（未着手・案のみ）
   - 納品・対応: 変更履歴レポート（前後ZIPの比較。Merge の diff を流用）、見積もり補助（ページ数・テンプレ数・フォーム数の集計）
-  - デザイン連携: Figma トークンと CSS 実値のずれ検出、デザイントークン抽出（色・フォント・余白の使用回数。Cleanup の解析を流用）、文字色と背景色のコントラスト検査
-  - SEO・計測: 構造化データ（JSON-LD）の生成・検証、計測タグ（GA4、GTM、広告）の抜け検出、title/description の重複検出
-  - WordPress: 読み込まれている CSS/JS の洗い出し、移行時の URL 置換（WP-CLI search-replace を案内。シリアライズ注意）
-  - 日々の作業: 案件の引き継ぎメモ生成、スニペット集（出典・ライセンスのメモ付き）
+  - デザイン連携: デザイントークン抽出（色・フォント・余白の使用回数。Cleanup の解析を流用）、文字色と背景色のコントラスト検査
+  - SEO・計測: 計測タグ（GA4、GTM、広告）の抜け検出、title/description の重複検出（ZIP 入力）
   - 優先案: (1) 変更履歴レポート (2) デザイントークン抽出。いずれも Merge・Cleanup の延長で作れる
   - 方針: 手順が決まった繰り返し作業に絞る。機能を広げすぎると、依存更新と npm audit の保守負担が増える
 - V. ポートフォリオ向けの強化（未着手・案のみ）
@@ -73,7 +71,7 @@ reflow の目的の一つは、転職の面接で見せるポートフォリオ�
   - 優先案: C（差分の採用/却下）を Undo/Redo つきで作り、コンポーネントテスト・CI・設計メモを足す
 - W. 画面プレビュー（未着手・案のみ、動作は未確認）
   - 方式: (1) iframe の srcDoc（最初はこれ） (2) Blob URL（複数ファイルのサイトを、パスを書き換えて表示。clone の fixRef とパス変換 T を流用） (3) Service Worker で仮想サーバー（重く、保守負担が大きいので後回し）
-  - 機能: 幅の切り替え（375/768/1280px）、ビフォー/アフターの2画面並べ（スクロール同期）、差分の採用/却下を反映した HTML の即時表示、postMessage で iframe 内の要素クリックから差分・セレクタを強調、clone 結果のページめくり
+  - 機能: 幅の切り替え（375/768/1280px）、ビフォー/アフターの2画面並べ（スクロール同期）、差分の採用/却下を反映した HTML の即時表示、postMessage で iframe 内の要素クリックから差分・セレクタを強調
   - 安全: sandbox を必ず付ける（既定は sandbox=""）。allow-scripts と allow-same-origin を同時に付けない。取得したコードの外部通信は CSP の meta で制限できる
   - 注意: JS 描画のサイトは取得した HTML だけでは正しく出ない。大きな HTML は再描画をデバウンスする。ブラウザ内の処理なので Vercel 上でも動く
   - 面接の材料: ref での iframe 操作、postMessage、状態から表示用 HTML を作る設計、sandbox の判断理由
@@ -90,26 +88,16 @@ reflow の目的の一つは、転職の面接で見せるポートフォリオ�
 - Z. 他AI（Gemini）からの候補と判定（2026-12-07・見立てで、実測ではない。ライブラリは実在するが最新版は未確認）
   - 作る: pii-mask（メール・電話・住所・APIキー等の検出と伏せ字。ブラウザ内。AIに貼る前の安全装置。保証ではない旨を明記。最優先）、csv-diff-align（キー列基準の差分、文字コード・改行コードの統一。papaparse、encoding-japanese）、project-vault（案件ごとの設定保管。O と統合。IndexedDB、JSON バックアップ必須、データ削除ボタン）
   - 条件つき: encoding-lint（文字コード・BOM・不可視文字の検出を中心に。全角半角の自動書き換えはコードを壊しやすいので避ける。フォルダ読み込みならブラウザ内でも可）
-  - 後回し: pdf-bundle（pdf-lib。機密性は妥当だが、既存ツールが多く主題から遠い）
-  - 見送り寄り: media-trim（ffmpeg Wasm が重い。fluent-ffmpeg は保守状況を要確認）、git-release-note（要約は AI が得意）、portfolio-audit（質の評価は AI の領域）
-  - 重複: css-var-audit は U のデザイントークン抽出に統合
   - 取り入れる指摘: reflow の核を一文で言えるようにする（ローカル完結で、再現性・速度・機密性を守る、案件の実務ツール）。「送らない＝安全」ではないので、限界の明記と削除ボタンを入れる
 - AA. 他AI（ChatGPT 系）からの候補と判定（2026-12-07・見立てで、実測ではない。ライブラリは名前のみ確認、版とライセンスは未確認）
   - 一致（Gemini と共通）: Privacy Scanner（最優先）、Data Cleaner（CSV。Excel は ExcelJS が重いので後から）、Text Inspector（検出中心）、PDF Toolkit（後回し）、Media Converter（見送り寄り。FFmpeg.wasm が重い）、Worklog Tracker（project-vault と統合）
   - 新規: Folder Analyzer（容量、拡張子、SHA-256 の重複検出。ブラウザの File System Access API で作れる可能性あり、要確認。作る）、Document Generator（見積・請求の計算と出力。インボイス・端数処理が重く後回し）
-  - 見送り: Dependency Auditor（npm audit と license-checker を包むだけ）、Build Log Analyzer（ログの貼り付けは AI が得意）
   - 反論: フォルダ再編（tools/engines/workers）は、機能が増えて困ってからでよい。処理ロジックを画面から分ける方針は継続（core.ts、diff.ts と同じ）
   - 3つのAIを合わせた優先順: (1) Privacy Scanner (2) T パス形式の一括変換 (3) Data Cleaner (4) Folder Analyzer (5) project-vault
   - 取り入れる指摘: 機能数より、3〜5個を作り込む（大量処理、差分確認、エラー理由の表示、元データを壊さない、再現性、テスト）
 
 - AC. スマホ用 Mini DevTools（見送り・2026-12-08。既存の Eruda（ブックマークレット、Firefox Android の拡張）で足りるため。URL 取得を作るなら、許可リスト・サイズ上限・回数制限の設計が先に要る。必要になったら (1) の貼り付け編集 + iframe プレビューから）
-  - 目的: スマホの Chrome では source を見られない・触れないので、スマホだけで HTML・CSS・JS を軽く確認・編集できるようにする。reflow をスマホで開いて使うため、Vercel 上で動く前提（bridge は dev 専用で使えない）
-  - 機能: HTML/CSS 編集とライブプレビュー、JS 実行、Console（console.log とエラー表示）、DOM 構造の確認、要素をタップして選択、選択要素の色・余白の変更、CSS コピー、変更リセット。中優先: 画面幅の切り替え、localStorage の確認。低優先: Network
-  - 実現方法の3案: (1) reflow 内で HTML/CSS/JS を貼って編集し、iframe でプレビュー。ブラウザ内で完結し、最初に作る (2) URL を入れて他サイトを取得して表示 (3) ブックマークレットや外部スクリプトで対象サイトの DOM を直接操作
-  - 制約: ブラウザは他サイトのHTMLを CORS で読めず、別ドメインの iframe の DOM も触れない（Same-Origin Policy）。X-Frame-Options や CSP で iframe 表示を禁止するサイトもある。スマホ Chrome ではブックマークレットの操作性にも制限がある
-  - (2) の注意: 取得を Vercel のサーバーレス関数で行うと、誰でも使える中継口になり、内部アドレスへの接続（SSRF）や乱用の恐れがある。§5 の「外部URLの取得を Web UI に直接入れない」方針と衝突するため、入れるなら許可リスト・サイズ上限・回数制限を先に決める。認証が必要なサイトや JS 描画のサイトは取得した HTML だけでは再現できない
   - 実装メモ: W（画面プレビュー）の iframe srcDoc を流用。sandbox は allow-scripts と allow-same-origin を同時に付けない。Console と要素選択は、srcDoc に差し込んだスクリプトから postMessage で親に送る。ブラウザ内の処理なので Vercel 上でも動く
-  - 方向は決定（RYOSUKE、2026-12-08）: URL を入力して、そのサイトの HTML・CSS を取得し、スマホで確認・編集する形（上の3案の (2)）。あわせて Console で JavaScript を実行できるようにする。JS の実行は、取得した HTML を sandbox の iframe に組み直して、その中で行う（元サイトの DOM を直接操作するわけではない）。取得の経路（手元の bridge か Vercel の関数か）と制限（許可リスト、サイズ上限、回数制限）は、§5 の方針と上の SSRF の注意を踏まえて実装前に決める。Monaco Editor などのエディタは未決
   - 注意: モバイルUI（小さい画面でのコード編集、タップ操作）が主題になる。1ツールとして作り込むか、他ツールのビューとして足すかは、(1) を作ってから決める
 
 - AD. Animation Extractor（未着手・案のみ、動作は未確認。2026-12-08 に他AIとの会話で出た案）
