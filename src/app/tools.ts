@@ -32,4 +32,5 @@ export const TOOLS: Tool[] = [
   tool("clone", "tool.clone", () => import("@/features/clone/CloneTool")),
   tool("check", "tool.check", () => import("@/features/check/CheckTool")),
   tool("sitemap", "tool.sitemap", () => import("@/features/sitemap/SitemapTool")),
+  tool("path-convert", "tool.pathConvert", () => import("@/features/path-convert/PathConvertTool")),
 ];

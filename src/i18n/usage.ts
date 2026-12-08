@@ -119,4 +119,22 @@ export const USAGE_BY_LANG: Record<string, Record<Lang, string[]>> = {
       "Links rendered by JavaScript are not found. lastmod and similar fields are not written.",
     ],
   },
+  "path-convert": {
+    ja: [
+      "変換したいサイトをZIPにまとめて、「ZIPを選択」で選びます。",
+      "出力形式（相対パス・ルート相対パス・絶対URL）と、index.html の書き方を選びます。絶対URLで出力するときは、サイトのURLが必要です。",
+      "サブディレクトリに置くときは公開パス、style 属性の url() も変えたいときはチェックを入れます。",
+      "「変換する」を押すと、変換した件数、警告、変更履歴（変換前 → 変換後）が出ます。",
+      "「変換後のZIPをダウンロード」で受け取ります。元のZIPは書き換わりません。",
+      "canonical と og:image は、出力形式に関係なく絶対URLにします。変換できない参照はそのまま残るので、変換後は必ず自分の目で確認してください。"
+    ],
+    en: [
+      "Put the site you want to convert in a ZIP and choose it with “Choose a ZIP”.",
+      "Pick the output format (relative, root-relative or absolute URL) and how to write index.html. Absolute URLs need the site URL.",
+      "If the site lives in a subdirectory, enter the public path. Tick the box if you also want url() in style attributes converted.",
+      "Press “Convert” to see the number of converted references, the warnings and the changes (before → after).",
+      "Download the result with “Download the converted ZIP”. Your original ZIP is not changed.",
+      "canonical and og:image are always made absolute, whatever format you choose. References that cannot be converted are left as they are, so always check the result yourself."
+    ],
+  },
 };

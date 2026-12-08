@@ -3,6 +3,7 @@ import * as cleanup from "./dict/cleanup";
 import * as clone from "./dict/clone";
 import * as common from "./dict/common";
 import * as merge from "./dict/merge";
+import * as pathConvert from "./dict/path-convert";
 import * as privacy from "./dict/privacy";
 import * as resize from "./dict/resize";
 import * as sitemap from "./dict/sitemap";
@@ -18,6 +19,7 @@ export const ja = {
   ...merge.ja,
   ...clone.ja,
   ...sitemap.ja,
+  ...pathConvert.ja,
 } as const;
 
 export type MessageKey = keyof typeof ja;
@@ -31,6 +33,7 @@ export const en: Record<MessageKey, string> = {
   ...merge.en,
   ...clone.en,
   ...sitemap.en,
+  ...pathConvert.en,
 };
 
 export const MESSAGES: Record<Lang, Record<MessageKey, string>> = { ja, en };
