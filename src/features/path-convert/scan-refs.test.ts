@@ -71,3 +71,68 @@ describe("scanRefs positions", () => {
     expect(values(html)).toEqual(["a.png", "b.png", "c.png"]);
   });
 });
+
+
+describe("scanRefs absolute refs", () => {
+  it("marks canonical href as forceAbsolute", () => {
+    const refs = run(
+      '<link rel="canonical" href="https://example.com/about/">',
+    );
+
+    expect(refs).toHaveLength(1);
+    expect(refs[0]).toMatchObject({
+      value: "https://example.com/about/",
+      attr: "href",
+      forceAbsolute: true,
+    });
+  });
+
+  it("marks canonical href regardless of attribute order and case", () => {
+    const refs = run(
+      '<LINK HREF="/about/" REL="alternate canonical">',
+    );
+
+    expect(refs).toHaveLength(1);
+    expect(refs[0].forceAbsolute).toBe(true);
+  });
+
+  it("does not mark non-canonical link href", () => {
+    const refs = run(
+      '<link rel="stylesheet" href="/style.css">',
+    );
+
+    expect(refs[0].forceAbsolute).toBeUndefined();
+  });
+
+  it("marks og:image as forceAbsolute", () => {
+    const refs = run(
+      '<meta property="og:image" content="/images/og.png">',
+    );
+
+    expect(refs).toHaveLength(1);
+    expect(refs[0]).toMatchObject({
+      value: "/images/og.png",
+      attr: "content",
+      forceAbsolute: true,
+    });
+  });
+
+  it("does not mark other meta URLs as forceAbsolute", () => {
+    const refs = run(
+      '<meta property="og:title" content="title"><meta property="og:url" content="/page/">',
+    );
+
+    expect(refs.every((ref) => !ref.forceAbsolute)).toBe(true);
+  });
+
+  it("keeps canonical and og:image positions", () => {
+    const html =
+      '<link rel="canonical" href="/page/"><meta property="og:image" content="/og.png">';
+
+    const refs = run(html);
+
+    expect(
+      refs.map((ref) => html.slice(ref.start, ref.end)),
+    ).toEqual(["/page/", "/og.png"]);
+  });
+});

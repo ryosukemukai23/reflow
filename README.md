@@ -45,20 +45,44 @@
 - check: 公開前チェック。CLI・bridge・画面とも確認済み
 - sitemap: CLI・既存 sitemap との比較・bridge・画面とも確認済み
 - responsive-fix: 画面は削除。CLI の rfix は残す（実機テスト未確認）
+- path-convert: T パス形式の一括変換を実装中。ブラウザ内でのHTML参照変換を想定
+
+path-convert の進捗:
+
+- Ref 型に forceAbsolute を追加
+- canonical link の href を絶対URL変換対象として識別
+- og:image の content を絶対URL変換対象として識別
+- convertRef() に forceAbsolute オプションを追加
+- 出力形式が relative / rootRelative でも対象URLは absolute に変換する処理を実装
+- origin が空の場合は forceAbsolute の変換を行わない
+- scanRefs() と convertRef() の単体テストを追加
+- TypeScript・ESLint・Vitest 全26ファイル、351テスト成功
+- git diff --check 成功
+
+path-convert の未完了作業:
+
+- scanRefs() の Ref を convertRef() に渡す統合処理
+- HTML内の参照を applyEdits() で一括変換する処理
+- 変更履歴・警告・件数の返却
+- 統合テストの追加
+- 画面との接続・動作確認
 
 未確認:
 
+- path-convert: 統合処理・画面動作は未確認
 - sitemap: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap
 - check: 実際の切断での再試行、本番サイトでの誤検出
 - npm audit 6件は開発ツールのみ（--omit=dev は0件）。vitest・vite の更新は見送り中
 
 ## 4. 次にやること（上から順）
 
-1. [ ] 次の機能を選ぶ: T パス形式の一括変換（おすすめ。ブラウザ内で完結）か、AB 公開前セキュリティチェック。先に設計を出し、確認してからコードにする
-2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
-3. [ ] clone の改善: srcset、インライン style の url()
-4. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
-5. [ ] GitHub Actions の Node.js 20 非推奨警告への対応
+1. [ ] path-convert の統合処理: convert-file.ts を実装し、scanHtml() → scanRefs() → convertRef() → applyEdits() を接続する。forceAbsolute も引き継ぐ。変更履歴・警告・件数を返す。統合テストを追加する
+2. [ ] path-convert の画面接続と動作確認。relative / rootRelative / absolute の各形式、canonical、og:image、クエリ・ハッシュ、変換できない参照を確認する
+3. [ ] AB 公開前セキュリティチェックの設計・検討
+4. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
+5. [ ] clone の改善: srcset、インライン style の url()
+6. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
+7. [ ] GitHub Actions の Node.js 20 非推奨警告への対応
 
 ## 5. 落とし穴（主要6つ。全文は docs/pitfalls.md）
 

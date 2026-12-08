@@ -19,6 +19,7 @@ export type Ref = {
   value: string;
   source: RefSource;
   attr: string;
+  forceAbsolute?: boolean;
 };
 
 export type Edit = {

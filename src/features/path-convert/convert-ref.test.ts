@@ -71,3 +71,60 @@ describe("convertRef", () => {
     expect(convertRef(value, fromFile, { ...base, ...over })).toBe(expected);
   });
 });
+
+
+describe("convertRef forceAbsolute", () => {
+  it("converts a relative-format canonical URL to absolute", () => {
+    expect(
+      convertRef(
+        "/about/",
+        "index.html",
+        base,
+        { forceAbsolute: true },
+      ),
+    ).toBe("https://example.com/about/");
+  });
+
+  it("converts a rootRelative-format canonical URL to absolute", () => {
+    expect(
+      convertRef(
+        "/about/",
+        "index.html",
+        { ...base, format: "rootRelative" },
+        { forceAbsolute: true },
+      ),
+    ).toBe("https://example.com/about/");
+  });
+
+  it("converts og:image to absolute regardless of output format", () => {
+    expect(
+      convertRef(
+        "/images/og.png",
+        "index.html",
+        { ...base, format: "relative" },
+        { forceAbsolute: true },
+      ),
+    ).toBe("https://example.com/images/og.png");
+  });
+
+  it("does not convert forceAbsolute refs when origin is empty", () => {
+    expect(
+      convertRef(
+        "/about/",
+        "index.html",
+        { ...base, origin: "" },
+        { forceAbsolute: true },
+      ),
+    ).toBeNull();
+  });
+
+  it("keeps normal refs using the selected output format", () => {
+    expect(
+      convertRef(
+        "/about/",
+        "index.html",
+        base,
+      ),
+    ).toBe("about/");
+  });
+});
