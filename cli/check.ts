@@ -19,6 +19,46 @@ const flag = (name: string, def: string): string => {
 };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+const INFO_SRC = `(() => {
+  var attr = function (sel, name) {
+    return Array.prototype.map.call(document.querySelectorAll(sel), function (e) {
+      return e.getAttribute(name) || "";
+    });
+  };
+  var robots = Array.prototype.map.call(
+    document.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]'),
+    function (m) { return m.getAttribute("content") || ""; }
+  );
+  var raw = [].concat(
+    attr("a[href]", "href"),
+    attr("img[src]", "src"),
+    attr("script[src]", "src"),
+    attr("link[href]", "href"),
+    attr("source[src]", "src"),
+    attr("form[action]", "action"),
+    attr('meta[property="og:image"]', "content")
+  );
+  var links = Array.prototype.map.call(document.querySelectorAll("a[href]"), function (a) {
+    return a.href.split("#")[0] || "";
+  });
+  return { robots: robots, raw: raw, links: links };
+})()`;
+
+const WIDTH_SRC = `(() => {
+  var iw = window.innerWidth;
+  var sw = document.documentElement.scrollWidth;
+  var wide = Array.prototype.filter
+    .call(document.body.querySelectorAll("*"), function (e) {
+      return e.getBoundingClientRect().right > iw + 1;
+    })
+    .slice(0, 5)
+    .map(function (e) {
+      var cls = (e.getAttribute("class") || "").split(/\\s+/)[0] || "";
+      return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (cls ? "." + cls : "");
+    });
+  return { iw: iw, sw: sw, wide: wide };
+})()`;
+
 const LABEL: Record<FindingCode, string> = {
   "page-http-error": "ページがエラー",
   "page-load-failed": "ページを読み込めない",
@@ -118,26 +158,11 @@ async function main(): Promise<void> {
           add({ code: "page-http-error", severity: "error", url, detail: String(status) });
         }
 
-        const info = await page.evaluate(() => {
-          const attr = (sel: string, name: string) =>
-            [...document.querySelectorAll(sel)].map((e) => e.getAttribute(name) ?? "");
-          const robots = [
-            ...document.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]'),
-          ].map((m) => m.getAttribute("content") ?? "");
-          const raw = [
-            ...attr("a[href]", "href"),
-            ...attr("img[src]", "src"),
-            ...attr("script[src]", "src"),
-            ...attr("link[href]", "href"),
-            ...attr("source[src]", "src"),
-            ...attr("form[action]", "action"),
-            ...attr('meta[property="og:image"]', "content"),
-          ];
-          const links = [...document.querySelectorAll("a[href]")].map(
-            (a) => (a as HTMLAnchorElement).href.split("#")[0] ?? "",
-          );
-          return { robots, raw, links };
-        });
+        const info = (await page.evaluate(INFO_SRC)) as {
+          robots: string[];
+          raw: string[];
+          links: string[];
+        };
 
         const xRobots = res?.headers()["x-robots-tag"] ?? null;
         if (hasNoindex(info.robots, xRobots)) {
@@ -155,18 +180,7 @@ async function main(): Promise<void> {
         for (const w of widths) {
           await page.setViewportSize({ width: w, height: 900 });
           await page.waitForTimeout(150);
-          const m = await page.evaluate(() => {
-            const iw = window.innerWidth;
-            const sw = document.documentElement.scrollWidth;
-            const wide = [...document.body.querySelectorAll("*")]
-              .filter((e) => e.getBoundingClientRect().right > iw + 1)
-              .slice(0, 5)
-              .map((e) => {
-                const cls = (e.getAttribute("class") ?? "").split(/\s+/)[0] ?? "";
-                return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (cls ? "." + cls : "");
-              });
-            return { iw, sw, wide };
-          });
+          const m = (await page.evaluate(WIDTH_SRC)) as { iw: number; sw: number; wide: string[] };
           if (hasHorizontalScroll(m.iw, m.sw)) {
             add({
               code: "horizontal-scroll",
