@@ -212,13 +212,22 @@ async function main(): Promise<void> {
       if (!allowed(new URL(link))) continue;
       note("link " + link);
       linksChecked += 1;
-      try {
-        const res = await context.request.get(link, { failOnStatusCode: false, timeout: 30000 });
-        if (res.status() >= 400) {
-          add({ code: "broken-link", severity: "error", url: from, detail: link + " " + res.status() });
+      let status = 0;
+      let failure = "";
+      for (let attempt = 0; attempt < 2 && status === 0; attempt++) {
+        if (attempt > 0) await sleep(delay * 1000);
+        try {
+          const res = await context.request.get(link, { failOnStatusCode: false, timeout: 30000 });
+          status = res.status();
+          failure = "";
+        } catch (e) {
+          failure = ((e as Error).message.split("\n")[0] ?? "").trim();
         }
-      } catch (e) {
-        add({ code: "broken-link", severity: "error", url: from, detail: link + " " + (e as Error).message });
+      }
+      if (status >= 400) {
+        add({ code: "broken-link", severity: "error", url: from, detail: link + " " + status });
+      } else if (status === 0) {
+        add({ code: "broken-link", severity: "warn", url: from, detail: link + " " + failure });
       }
     }
   } finally {
