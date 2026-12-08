@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { loadRobots } from "./robots";
 import { rewriteCssUrls, rewriteHtmlExtras } from "../src/features/clone/rewrite";
 
 const args = process.argv.slice(2);
@@ -25,25 +26,6 @@ interface Asset {
   body: Buffer | null;
 }
 
-async function allowedByRobots(target: URL): Promise<boolean> {
-  try {
-    const res = await fetch(new URL("/robots.txt", target));
-    if (!res.ok) return true;
-    let applies = false;
-    const disallow: string[] = [];
-    for (const raw of (await res.text()).split(/\r?\n/)) {
-      const m = raw.split("#")[0].trim().match(/^([a-z-]+)\s*:\s*(.*)$/i);
-      if (!m) continue;
-      const key = m[1].toLowerCase();
-      if (key === "user-agent") applies = m[2].trim() === "*";
-      else if (applies && key === "disallow" && m[2].trim()) disallow.push(m[2].trim());
-    }
-    return !disallow.some((d) => target.pathname.startsWith(d));
-  } catch {
-    return true;
-  }
-}
-
 async function main(): Promise<void> {
   const target = args.find((a) => /^https?:\/\//.test(a));
   if (!target) {
@@ -55,7 +37,7 @@ async function main(): Promise<void> {
   const maxPages = Math.min(20, Math.max(1, Number(flag("pages", "1"))));
   const delay = Math.max(3, Number(flag("delay", "5")));
 
-  if (!(await allowedByRobots(start))) {
+  if (!(await loadRobots(start))(start)) {
     console.error("robots.txt で禁止されているため中止しました: " + start.href);
     process.exit(1);
   }

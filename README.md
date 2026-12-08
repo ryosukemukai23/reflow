@@ -82,7 +82,6 @@ path-convert の進捗:
 
 1. [ ] seccheck の実機確認を広げる（自分の案件サイトで、robots.txt で一部を禁止しているサイト・IPv6 のサイト）。結果を見て、bridge と画面を作るか決める（§5 の方針に従う）
 2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
-3. [ ] cli/clone.ts と cli/robots.ts の robots.txt 判定を、seccheck の robots.ts（RFC 9309）に合わせる
 4. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
 
 ## 5. 落とし穴（主要6つ。全文は docs/pitfalls.md）
@@ -127,7 +126,7 @@ Webサイトの基本的なセキュリティ設定と、公開されている�
 - User-agent: * のルールを使う。* のグループが複数あればまとめる
 - RFC 9309 に合わせ、一致したルールのうち最も長いパターンを採用し、同じ長さなら Allow を優先する。* と末尾の $ に対応し、パス＋クエリで判定する
 - 2xx はルールを適用、4xx は許可扱い、5xx・3xx・通信エラーは検査を中止する（終了コード2）
-- check と sitemap が使う cli/robots.ts と、cli/clone.ts の allowedByRobots は別の古い実装で、今回の変更は入っていない（§4 の3番）
+- check・sitemap・clone は、cli/robots.ts の loadRobots 経由で、同じ parseRobots（RFC 9309）で判定する（2026-12-08 に共通化）。取得できないとき（通信エラー・5xx）は、従来どおり許可扱い。seccheck だけが中止（終了コード2）にする。判定が disallow の先頭一致から、パス＋クエリの最長一致に変わったので、クエリ付き URL の扱いは実サイトで未確認
 
 ### 出力
 
