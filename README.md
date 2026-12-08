@@ -69,7 +69,7 @@
 - cli/check.ts: 公開前チェック CLI（npm run sitecheck -- <URL> [--pages 5] [--delay 5] [--links 30] [--widths 375,768,1280] [--test-host a,b] [--json]）。判定ロジックは src/features/check/rules.ts（純粋関数 + rules.test.ts）。メタ情報は metaFindings（1ページ分の欠落と alt 抜け）と duplicateMeta（巡回後に全ページで title・description の重複を判定）。ページからの取得は評価コードを文字列（META_SRC）で渡す。指摘は日本語の文ではなくコード（FindingCode）で持つ。終了コードは error があれば1、なければ0、実行エラーは2
 - cli/sitemap.ts: sitemap.xml 作成 CLI。開始URLと同じホストのリンクをたどり、200 で返る HTML だけを載せる。除外は robots.txt で禁止、別ホスト（www の有無も別扱い）、クエリ付き、管理画面などのパス（/wp-admin/、/wp-login.php、/wp-json/、/xmlrpc.php、/feed/）、HTML 以外、4xx・5xx・接続エラー、別ホストへのリダイレクト、noindex（X-Robots-Tag と meta robots）、canonical が別URL（canonical の先は候補に足す）。同じホストへのリダイレクトは行き先で判定し、# 以降は捨てる。リダイレクト元は redirect の理由で除外に残し、行き先を詳細に出す（既存 sitemap にリダイレクト元が載っているのを指摘するため）。noindex のページのリンクもたどる。--base で出力時のドメインを置き換える（テスト環境を巡回して本番の sitemap を作るため）。Playwright を使わず fetch（通常の GET）で HTML を取る（速さのため。JavaScript でリンクを描画するサイトは拾えない。必要になったら --render を足す）。判定は src/features/sitemap/rules.ts（純粋関数 + rules.test.ts）。noindex と canonical の読み取りは check の hasNoindex を流用せず sitemap 側に持つ（check は描画後の DOM、sitemap は生の HTML を見るため）。出力は sitemap-out/<ホスト>/ に sitemap.xml（loc のみ。lastmod・priority・changefreq は出さない）、report.json（載せたURL、除外したURLと理由、別ホストのリンク数、未巡回数、compare）、robots-line.txt。終了コードは成功0、実行エラー2。既存 sitemap との比較（--no-compare で止める）: robots.txt の Sitemap 行を読み、無ければ /sitemap.xml、/sitemap_index.xml、/wp-sitemap.xml の順に試す。sitemap index は子もたどる（上限20ファイル、同じホストのみ、.gz は展開）。既存の URL も巡回の候補に入れて判定する（--pages の範囲内）。--base を付けたときは、巡回結果を --base に置き換えた URL と比べる。出す5種類は、既存にあるが除外された URL（理由つき）、既存に無いが載せた URL（追加候補）、既存にあるがどのページからもリンクされていない URL、既存にあるが --pages の上限で未確認の URL、既存にある別ホストの URL。読み取りと振り分けは rules.ts の純粋関数（parseRobotsSitemaps、parseSitemapXml、compareSitemaps）
 - cli/robots.ts: robots.txt の判定（check.ts と sitemap.ts 用）。clone.ts には同じ処理が残っていて、まだ共通化していない
-- cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping、/__reflow/run（clone と check の実行。check は --json で出力）、GET /__reflow/zip?name=<保存名>（clone-out/<保存名>/ を ZIP で返す）を足す。Web 画面から clone をローカル実行し、結果を ZIP で受け取る
+- cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping、/__reflow/run（clone、check、sitemap の実行。check と sitemap は --json で出力）、GET /__reflow/zip?name=<保存名>（clone-out/<保存名>/ を ZIP で返す）を足す。Web 画面から clone をローカル実行し、結果を ZIP で受け取る
 
 ツール一覧:
 
@@ -79,6 +79,7 @@
 - resize: 画像の一括リサイズ
 - merge: 行単位LCS差分
 - check: 公開前チェック（CLI + bridge + 画面 src/features/check/CheckTool.tsx、日英対応。画面の実行ボタンは dev のときだけ表示し、実行前に「自分が管理するサイト、または許可を得たサイト」への同意チェックが要る）。リンク切れ・読み込み失敗、noindex（meta と X-Robots-Tag）、テストURLの残り、3幅の横スクロール、title・description・OGP（og:title・og:description・og:image）の欠落、ページ間の title・description の重複、alt 属性が無い画像（alt="" は装飾画像として数えない）を検出する
+- sitemap: sitemap.xml 作成（CLI + bridge + 画面 src/features/sitemap/SitemapTool.tsx、日英対応。画面の実行ボタンは dev のときだけ表示し、実行前に同意チェックが要る）。画面から渡す引数の検査と組み立ては src/features/sitemap/command.ts（validateSitemap、buildSitemapCommand。エラーは辞書のキーで返す）。結果に、載せるURL、除くURL（理由つき）、比較の5種類、sitemap.xml と robots.txt に足す1行（CodeBlock のコピーと保存）を出す。CLI の --json は xml と robotsLine を含む
 - clone: URLを指定してHTML・CSS・JS・画像・フォントを保存し、パスをローカルに書き換える。画面（features/clone）はコマンド表示、dev 時のみ「ローカルで実行」ボタンと出力欄を表示する
 
 clone の仕様:
@@ -105,6 +106,7 @@ clone の仕様:
 - 公開URL（https://reflow-ashen.vercel.app/）は2026-12-08に目視確認済み（RYOSUKE）: 日英の切り替え、全ツールの英語表示（Privacy Scanner、CSS Cleanup、Image Resize、Code Diff、Site Clone、Pre-launch Check）、Privacy Scanner の伏せ字とチェックボックス、#check で実行ボタンが出ず案内と手順だけが表示されること（日英）。
 - sitemap CLI（740c1d2、75c7d30）は2026-12-08に実機確認済み。意図的に引っかかるHTML（localhost の6リンク）で、載せる2件（/ と a.html）、除外4件（クエリ付き、noindex、canonical が別URL、404）、別ホストのリンク1件、# 付きリンクを同じページとして扱うことを確認。test.medibody.info（5ページ）は全ページ noindex で「載せた0」になり、--base で robots-line.txt が本番ドメインになることを確認。npm run check 通過（10ファイル・71件）。bridge と画面は未着手。
 - sitemap の既存 sitemap との比較（3317948）は2026-12-08に実機確認済み。localhost の fixture（robots.txt、sitemap index と子、リンクされていないページ、リダイレクトするフォルダ、別ホストの URL）で、--pages 10 では読んだ sitemap 2ファイル・URL 7件、一致3件、既存にあるが除外された3件（noindex、404、リダイレクト元）、追加候補1件（/sub/）、リンクされていない2件、別ホスト1件が出ることを確認。--pages 3 では「未確認（--pages の上限）」が3件出て、上限で止まる案内も出ることを確認（比較の5種類すべて確認）。npm run check 通過（10ファイル・74件）。未確認: --base を付けた比較、.gz の sitemap、実サイトでの比較。
+- sitemap の bridge と画面（f27d49c、978499e、157c0d7、fb36f9a、0b6a151）は2026-12-08に目視確認済み（RYOSUKE）: 日英の切り替えで結果が残りラベルだけ変わる。本番サイト（https://medibody.info/、3ページ）で既存 sitemap が見つかり、1ファイル・10URL・一致2件、追加候補1件（/hypoxic/）、上限による未確認8件が出る。test.medibody.info（3ページ、出力ドメイン指定）は noindex 3件で「載せる0」、robots.txt に足す1行が本番ドメインになる。npm run check 通過（11ファイル・78件）。未確認: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap、比較の見出しの見た目（h3 が大きい）。
 - CI は .github/workflows/ci.yml だけ（deploy なし。公開は Vercel）。539ccdb の実行は成功。Node.js 20 の非推奨警告のみ残っている。
 - check の未確認: 接続エラーの再試行（1回再試行し、それでも接続できなければ warn）は、npm run check の通過のみで、実際の切断での動作は未確認。初回の実行では、profile/ と golf/ で ECONNRESET が起きたが、2回目は再現しなかった（原因は未確認）。リンク切れが 404 で出るケース、本番サイトでの誤検出の有無も未確認。
 - rfix CLI の実機テストは未確認。
@@ -112,7 +114,7 @@ clone の仕様:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] sitemap（R）の続き: bridge に cmd=sitemap を足し、画面（日英）を作る（§5 の方針に従う）。画面には比較の5種類も出す。--render（JavaScript 描画のサイト）は必要になってから。AB セキュリティチェックは別に着手する。
+1. [ ] sitemap（R）の続き: 出力ドメイン欄にパスを入れても使われない点の扱い（文言か検査）、比較の見出しの見た目、0件の見出しの扱い。--render（JavaScript 描画のサイト）は必要になってから。AB セキュリティチェックは別に着手する。
 2. [ ] clone の改善: srcset、インライン style の url()。
 3. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
 4. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
@@ -125,7 +127,7 @@ clone の仕様:
 - Playwright / Puppeteer はブラウザ内で動かない。CLI 側に置く。
 - 検査関数は inspect.page.js に1か所だけ定義し、iframe と Playwright が同じソースを評価する（import 禁止の自己完結関数）。
 - Web UI の iframe 検証は sandbox でスクリプトを実行しない。外部CSS・JSは読み込まれない。
-- cli/bridge.ts は任意コマンド実行の口にしない。許可は clone の実行、clone-out/<英数字> の ZIP 取得、check の実行だけ（ZIP の名前は /^\w[\w-]{0,39}$/ で検査し、.. や / は通さない）。引数は検証して spawn の配列で渡す（shell 不使用）。clone の保存先は clone-out/<英数字> に固定。check に画面から渡せる引数は url、pages（1〜20）、delay（3〜600秒）、links（0〜100）の4つだけで、widths と --test-host は渡せない（既定値）。実行の排他（running）は clone と check で共有する。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
+- cli/bridge.ts は任意コマンド実行の口にしない。許可は clone の実行、clone-out/<英数字> の ZIP 取得、check の実行、sitemap の実行だけ（ZIP の名前は /^\w[\w-]{0,39}$/ で検査し、.. や / は通さない）。引数は検証して spawn の配列で渡す（shell 不使用）。clone の保存先は clone-out/<英数字> に固定。check に画面から渡せる引数は url、pages（1〜20）、delay（3〜600秒）、links（0〜100）の4つだけで、widths と --test-host は渡せない（既定値）。sitemap に渡せる引数は url、pages（1〜200）、delay（3〜600秒）、base（http(s)）、compare の5つだけで、--out は渡せない（sitemap-out/ に固定）。実行の排他（running）は clone と check で共有する。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
 - bridge は dev サーバー専用（apply: serve）。ビルド後・公開版（Vercel）には含まれない。公開版では実行ボタンが出ず、コマンドと手順だけが表示される。
 - Vite が clone-out/ を監視すると、保存のたびにページがリロードされる。vite.config.ts の server.watch.ignored（clone-out・sitemap-out・rfix-out）を外さない。CLI の出力先を新しく作ったら、ここと .gitignore に足す。
 - clone-out/ は ESLint の対象外にする（package.json の lint に --ignore-pattern 'clone-out/**'）。保存したサイトの minify 済み JS で数千件のエラーが出て npm run check が落ちた。
@@ -201,7 +203,7 @@ clone の仕様:
   - PNG ロゴ: 輪郭トレースで SVG 化してから同じ手順。単色の単純な形のみ
   - 写真: 本物の3Dは不可。疑似3D（深度推定でのパララックス、板を傾ける、シルエット押し出し）。見栄えは入力次第
   - 実装: ブラウザ内で完結。three.js はこのツールのページだけ遅延読み込みにして、他ツールのバンドルを増やさない
-- R. sitemap.xml 自動作成（CLI と既存 sitemap との比較は実装済み・2026-12-08。bridge と画面は未着手。以下は当初の案）
+- R. sitemap.xml 自動作成（CLI、既存 sitemap との比較、bridge、画面は実装済み・2026-12-08。以下は当初の案）
   - 方式: URL を入れて、robots.txt と既存 sitemap（WordPress は /wp-sitemap.xml）を確認し、内部リンクをたどってページ一覧を作り、sitemap.xml と robots.txt 用の Sitemap 行を出力する
   - 除外: 404、別ドメインへのリダイレクト、noindex、canonical が別URL、# やクエリ違い、/wp-admin/ など
   - 実装: cli/sitemap.ts（clone の取得処理を流用）、bridge に cmd=sitemap を許可（引数は厳しく検査。許可は clone、ZIP 取得、check、sitemap だけ）。Vercel 上では実行できず、手順のみ表示
@@ -315,6 +317,7 @@ clone の仕様:
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
+| 2026-12-08 | Claude | sitemap の bridge（cmd=sitemap）と画面（SitemapTool.tsx、日英）を追加。引数の検査は command.ts（テスト4件）、--json に xml と robotsLine を追加。メニューに登録 | npm run check 通過（11ファイル・78件）。画面は目視確認済み（本番と test）。未確認は既存 sitemap がある場合の --base 付きの比較と .gz。次は §4 の1番 |
 | 2026-12-08 | Claude | sitemap CLI に既存 sitemap との比較を追加（robots.txt の Sitemap 行、/sitemap.xml、/sitemap_index.xml、/wp-sitemap.xml、index の子、.gz）。比較は5種類（除外された、追加候補、リンクされていない、未確認、別ホスト）。除外の理由に redirect（リダイレクト元）を足し、--no-compare を追加。rules.ts に純粋関数とテスト3件を追加 | npm run check 通過（10ファイル・74件）。fixture で5種類すべて実機確認済み。未確認は --base 付きの比較、.gz、実サイト。bridge と画面は未着手。次は §4 の1番 |
 | 2026-12-08 | Claude | sitemap の CLI（cli/sitemap.ts、npm run sitemap）と判定の純粋関数（src/features/sitemap/rules.ts、テスト11件）を追加。vite.config.ts の監視の除外（clone-out・sitemap-out・rfix-out）を戻した。README に Mini DevTools の方向と Animation Extractor の案（AD）を追加 | npm run check 通過（10ファイル・71件）。fixture と test.medibody.info で実機確認済み。bridge と画面、既存 sitemap との比較は未着手。次は §4 の1番 |
 | 2026-12-08 | Claude | check に bridge（cmd=check）と画面（CheckTool.tsx、日英）を追加。メタ情報（title・description・OGP の欠落、ページ間の重複）と alt 抜けの検出を追加（metaFindings、duplicateMeta、META_SRC）。GitHub Pages のデプロイを外し CI だけにした（ci.yml） | npm run check 通過（9ファイル・60件）。CI は 539ccdb で成功。check の画面（従来の項目）は目視確認済み。メタ情報の画面表示と og:image のソース確認は済み（RYOSUKE）。公開URLも全項目を目視確認済み（RYOSUKE）。43c5a57 の CI は成功。Privacy Scanner のチェックボックスの崩れを修正（eeb8c07）。次は §4 の1番 |
