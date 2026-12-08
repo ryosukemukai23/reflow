@@ -74,12 +74,12 @@ path-convert の進捗:
 
 - sitemap: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap
 - check: 実際の切断での再試行、本番サイトでの誤検出
-- seccheck: seccheck 自体が IPv6 で接続したか（AAAA があるサイトで検査が通ることと curl -6 での接続は確認済み）、遅いサーバーでのタイムアウトは実機で未確認
+- seccheck: 遅いサーバーでの実際のタイムアウト（モックのテストでは確認済み。本物のソケットが止まるケースは未確認）
 - npm audit 6件は開発ツールのみ（--omit=dev は0件）。vitest・vite の更新は見送り中
 
 ## 4. 次にやること（上から順）
 
-1. [ ] seccheck の実機確認の残り（seccheck が IPv6 で接続したかの確認、遅いサーバーでのタイムアウト）。bridge と画面は、非エンジニアに使わせる必要が出てから作る（§5 の方針に従う）。確認コマンド: npm run seccheck -- <URL> --confirm（同じクライアント先サイトへの実行は最小限にする）
+1. [ ] seccheck の実機確認の残り（遅いサーバーでの実際のタイムアウト。localhost はプライベートIPとして拒否されるので、実機では試しにくい）。bridge と画面は、非エンジニアに使わせる必要が出てから作る（§5 の方針に従う）。確認コマンド: npm run seccheck -- <URL> --confirm（同じクライアント先サイトへの実行は最小限にする）
 2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
 3. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
 
@@ -152,8 +152,8 @@ Webサイトの基本的なセキュリティ設定と、公開されている�
 - travelwest.jp で ERROR 0・WARN 77・INFO 2（2026-12-08）。機密ファイルの検出なし。target-blank-noopener が大半で、同じリンクが重複して出る
 - 重複まとめ: groupSecFindings（src/features/seccheck/rules.ts）が、同じ (code, url, detail) の指摘を1件にして ×N で表示する。JSON の findings には count が付く。集計（ERROR・WARN・INFO）はまとめる前の件数のまま。travelwest.jp で79件が36件の表示になることを確認済み（2026-12-08）
 - robots.txt で /domestic/air_test を禁止しているサイトで、禁止パスを直接指定すると robots-skipped（INFO）で出て終了コード 0。トップページの検査では禁止パスが対象に入らないので出ない
-- travelwest.jp は AAAA があり、curl -6 で接続できる。seccheck が IPv6 を使ったかは出力から分からず未確認
-- 未確認: seccheck 自体が IPv6 で接続したか、遅いサーバーでのタイムアウト
+- IPv6: example.com（AAAA あり）への接続7回すべてが IPv6 アドレスだった（2026-12-08。net.Socket の connect を差し替えて remoteAddress を出して確認）。TLS 証明書の検証が IPv6 でも通ることまでは見ていないが、検査は最後まで通った。travelwest.jp も AAAA があり curl -6 で接続できる
+- 未確認: 遅いサーバーでの実際のタイムアウト（モックのテストのみ）
 
 ### 注意事項
 
