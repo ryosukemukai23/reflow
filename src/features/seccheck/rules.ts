@@ -22,26 +22,6 @@ export interface SecFinding {
   count?: number;
 }
 
-export function dedupeSecFindings(findings: readonly SecFinding[]): SecFinding[] {
-  const seen = new Set<string>();
-  const result: SecFinding[] = [];
-
-  for (const finding of findings) {
-    const key = [
-      finding.code,
-      finding.url,
-      finding.detail ?? "",
-    ].join("\u0000");
-
-    if (seen.has(key)) continue;
-
-    seen.add(key);
-    result.push(finding);
-  }
-
-  return result;
-}
-
 export function countBySeverity(
   findings: readonly SecFinding[],
 ): Record<Severity, number> {

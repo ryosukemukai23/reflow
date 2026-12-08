@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   countBySeverity,
-  dedupeSecFindings,
   exitCode,
   exposureFindings,
   headerFindings,
@@ -223,22 +222,12 @@ describe("exposureFindings", () => {
   });
 });
 
-describe("dedupeSecFindings / countBySeverity / exitCode", () => {
+describe("countBySeverity / exitCode", () => {
   const finding = (overrides: Partial<SecFinding> = {}): SecFinding => ({
     code: "console-log",
     severity: "warn",
     url: "https://example.com/",
     ...overrides,
-  });
-
-  it("同じ指摘をまとめる", () => {
-    const findings = [
-      finding({ detail: "console.log" }),
-      finding({ detail: "console.log" }),
-      finding({ detail: "another" }),
-    ];
-
-    expect(dedupeSecFindings(findings)).toHaveLength(2);
   });
 
   it("重大度ごとに件数を集計する", () => {
