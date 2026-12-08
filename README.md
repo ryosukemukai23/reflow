@@ -84,20 +84,20 @@ clone の仕様:
 
 ## 3. 現状
 
-- 2026-12-08: Privacy Scanner（src/features/privacy）を追加。検出と伏せ字・復元のロジックはテスト15件で確認済み。画面は未確認（npm run dev での目視が未了）。
+- 2026-12-08: Privacy Scanner（src/features/privacy）を追加。検出と伏せ字・復元のロジックはテスト15件で確認済み。画面は目視確認済み（RYOSUKE、2026-12-08）。
 - 2026-12-08: 日英切り替えの土台（src/i18n）を追加。日英対応は Privacy Scanner だけで、cleanup・resize・merge・clone は日本語直書きのまま（§1 のルールに未対応）。
 - 2026-12-08: Responsive Fix の画面を削除（RYOSUKE 判断）。CLI の rfix と features/responsive-fix のロジックは残してある。npm run check 通過（7ファイル・44件）。
 - 各ツールの上に「使い方」を表示（Usage.tsx、tools.ts）。
 - clone: CLI で example.com と https://test.medibody.info/（9ページ・219アセット）を取得して確認済み。画面の「ローカルで実行」から1ページ・9ページの実行と [exit 0] まで確認済み。保存した9ページ同士のリンク（page_N.html）と、未保存ページの絶対URL化は、ブラウザで動作確認済み（RYOSUKE の目視）。
 - clone の未対応: srcset、インライン style の url()。元のJSが残るサイトは、開いたときに表示が崩れることがある。画面からの ZIP ダウンロードは実装済みで、保存と中身を目視確認済み（RYOSUKE）。ZIP の上限は約300MB。
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
-- 画面の目視確認は、clone の動作と、cleanup・resize・merge の使い方の表示のみ。cleanup・resize・merge の機能本体と、Privacy Scanner の画面は未確認。
+- 画面の目視確認は、clone の動作と、cleanup・resize・merge の使い方の表示のみ。Privacy Scanner の画面は確認済み（2026-12-08）。cleanup・resize・merge の機能本体は未確認。
 - rfix CLI の実機テストは未確認。
 - npm audit は6件（moderate 3、high 1、critical 2）。すべて開発ツール（vitest、vite、esbuild、tinypool）の依存で、npm audit --omit=dev は0件。本番のコードには影響しない。直すには vitest 2→5、vite 5→8 のメジャー更新が要るため、今は見送り（2026-12-07 判断）。
 
 ## 4. 次にやること（上から順）
 
-1. [ ] Privacy Scanner の画面を npm run dev で目視確認し、問題なければ git push で Vercel に反映する。
+1. [ ] 公開URL（https://reflow-ashen.vercel.app/#privacy）で Privacy Scanner が動くか確認する（2026-12-08 に push 済み。公開URLでの確認は未記録）。
 2. [ ] 既存4ツール（cleanup、resize、merge、clone）の多言語化（§1 のルール）。文言を src/i18n/messages.ts に、使い方を src/i18n/usage.ts に日英で移す。
 3. [ ] 優先一覧の2番（J ヘルスチェック + AB セキュリティチェック）に着手する。CLI の rfix を土台にするか、作り直すかを先に決める。
 4. [ ] clone の改善: srcset、インライン style の url()。
@@ -290,7 +290,7 @@ clone の仕様:
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
-| 2026-12-08 | Claude | Privacy Scanner（検出・伏せ字・復元、日英）と src/i18n を追加。Responsive Fix の画面と、画面専用だった sample.ts・scan.ts を削除（CLI の rfix は残す）。優先一覧の1番に着手 | npm run check 通過（7ファイル・44件）。Privacy Scanner の画面は目視未確認。次は §4 の1番 |
+| 2026-12-08 | Claude | Privacy Scanner（検出・伏せ字・復元、日英）と src/i18n を追加。Responsive Fix の画面と、画面専用だった sample.ts・scan.ts を削除（CLI の rfix は残す）。優先一覧の1番に着手 | npm run check 通過（7ファイル・44件）。Privacy Scanner の画面は目視確認済み（RYOSUKE）。公開URLでの確認は未記録。次は §4 の1番 |
 | 2026-12-07 | Claude | archiver を packer に置き換え（pack.ts + テスト + UI + ZIP出力 + フォルダD&D）。clone CLI、Site Clone 画面、dev 用の橋渡し（cli/bridge.ts）を追加。clone のリンク書き換え（fixRef）を追加。vite.config.ts と lint から clone-out を除外。README を引き継ぎ形式に再構成 | npm run check 通過（5ファイル・26件）。clone は test.medibody.info で9ページ取得、画面実行、ページ間リンクまで確認済み。packer は削除済み。使い方の表示は5ツールとも確認済み。次は §4 の1番 |
 | 2026-12-07 | Claude | clone の結果を画面から ZIP でダウンロードできるようにした（bridge に GET /__reflow/zip、CloneTool にボタン）。使い方の説明に1行追加 | ZIP のダウンロードは目視確認済み（RYOSUKE）。次は §4 の1番 |
 | 2026-12-07 | Claude | GitHub（https://github.com/ryosukemukai23/reflow）に push、Vercel にデプロイ（Vite、npm run build、dist）。REPO とセットアップ手順を実URLに更新 | デプロイ先: https://reflow-ashen.vercel.app。git push で自動再デプロイ。npm run build は手元で通過済み。公開URLでの画面確認（5ツール、#clone にボタンが出ないこと）は未記録 |
