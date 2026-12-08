@@ -160,8 +160,11 @@ export default function SitemapTool() {
     }
   }
 
-  const num = (k: "pages" | "delay") => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setOpts({ ...opts, [k]: e.target.value === "" ? 0 : Number(e.target.value) });
+  const num = (k: "pages" | "delay") => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/^0+(?=\d)/, "");
+    e.target.value = raw;
+    setOpts({ ...opts, [k]: raw === "" ? 0 : Number(raw) });
+  };
 
   const c = report?.compare ?? null;
 
