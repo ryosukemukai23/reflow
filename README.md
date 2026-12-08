@@ -58,12 +58,14 @@ path-convert の進捗:
 - origin が空の場合は forceAbsolute の変換を行わない
 - scanRefs() と convertRef() の単体テストを追加
 - convert-file.ts: convertHtmlFile() で scanHtml → scanRefs → convertRef → applyEdits を接続。変更履歴・警告（baseTag・conditionalComment）・件数を返す。統合テスト10件を追加
-- TypeScript・ESLint・Vitest 全27ファイル、361テスト成功
+- convert-css.ts: convertCssFile()。convert-zip.ts: convertZip()（JSZip で読み、HTML と CSS を変換、それ以外は元のまま。invalidZip・emptyZip・tooManyEntries・zipTooLarge、unsafeEntryPath・nonUtf8・tooLargeText の警告）。テスト9件を追加
+- TypeScript・ESLint・Vitest 全28ファイル、370テスト成功
 - git diff --check 成功
 
 path-convert の未完了作業:
 
-- ZIP・複数ファイルの処理（.css ファイルの変換、missingTarget 警告）
+- missingTarget 警告（resolveTarget の戻り値の形式を確認してから）
+- ZIP爆弾対策（解凍後サイズの上限。現状は入力100MBの上限のみ）
 - 画面との接続・動作確認
 
 未確認:
