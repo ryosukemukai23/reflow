@@ -75,13 +75,12 @@ path-convert の未完了作業:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] path-convert の統合処理: convert-file.ts を実装し、scanHtml() → scanRefs() → convertRef() → applyEdits() を接続する。forceAbsolute も引き継ぐ。変更履歴・警告・件数を返す。統合テストを追加する
-2. [ ] path-convert の画面接続と動作確認。relative / rootRelative / absolute の各形式、canonical、og:image、クエリ・ハッシュ、変換できない参照を確認する
-3. [ ] AB 公開前セキュリティチェックの設計・検討
-4. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
-5. [ ] clone の改善: srcset、インライン style の url()
-6. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
-7. [ ] GitHub Actions の Node.js 20 非推奨警告への対応
+1. [ ] path-convert の画面接続と動作確認。relative / rootRelative / absolute の各形式、canonical、og:image、クエリ・ハッシュ、変換できない参照を確認する
+2. [ ] AB 公開前セキュリティチェックの設計・検討
+3. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
+4. [ ] clone の改善: srcset、インライン style の url()
+5. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
+6. [ ] GitHub Actions の Node.js 20 非推奨警告への対応
 
 ## 5. 落とし穴（主要6つ。全文は docs/pitfalls.md）
 
