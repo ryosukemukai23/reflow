@@ -11,11 +11,8 @@ reflow の目的の一つは、転職の面接で見せるポートフォリオ�
 最初に作る（この順）:
 1. Privacy Scanner（Z、AA。ブラウザ内。最優先）← 完成
 2. T パス形式の一括変換（AI との比較実験もする）← 実装済み・画面確認済み（比較実験の記録は無い）
-3. Data Cleaner（CSV。Z の csv-diff-align と統合）
-4. Folder Analyzer（SHA-256 の重複検出）
-5. project-vault（O と統合。T の公開ディレクトリ設定の保存先）
 
-次に作る（2026-12-08 決定）: C（cleanup・merge の差分の採用/却下 + Undo/Redo。V の優先案）。3〜5 は、必要になってから判断する。
+次に作る（2026-12-08 決定）: C（cleanup・merge の差分の採用/却下 + Undo/Redo。V の優先案）。Data Cleaner・Folder Analyzer・project-vault は、AI や既存ツールで足りるため作らない（2026-12-08）。
 
 条件つき: S のうち WebP + srcset、encoding-lint、C/W 比較ビュー・プレビュー（E と W は統合）
 後回し: PDF、Document Generator
