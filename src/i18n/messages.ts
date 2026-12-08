@@ -5,6 +5,7 @@ import * as common from "./dict/common";
 import * as merge from "./dict/merge";
 import * as privacy from "./dict/privacy";
 import * as resize from "./dict/resize";
+import * as sitemap from "./dict/sitemap";
 
 export type Lang = "ja" | "en";
 
@@ -16,6 +17,7 @@ export const ja = {
   ...resize.ja,
   ...merge.ja,
   ...clone.ja,
+  ...sitemap.ja,
 } as const;
 
 export type MessageKey = keyof typeof ja;
@@ -28,6 +30,7 @@ export const en: Record<MessageKey, string> = {
   ...resize.en,
   ...merge.en,
   ...clone.en,
+  ...sitemap.en,
 };
 
 export const MESSAGES: Record<Lang, Record<MessageKey, string>> = { ja, en };

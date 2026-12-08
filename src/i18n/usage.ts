@@ -99,4 +99,24 @@ export const USAGE_BY_LANG: Record<string, Record<Lang, string[]>> = {
       "Use this only on your own sites or sites you have permission to save. URLs disallowed by robots.txt are not run. Running again with the same save name overwrites the earlier result.",
     ],
   },
+  sitemap: {
+    ja: [
+      "調べたいURL、巡回するページ数、読込間隔を入力します。最初はページ数を5〜10にしてください。",
+      "自分が管理しているサイト、または許可を得たサイトであることにチェックを入れて、「ローカルで実行」を押します。",
+      "終わると、載せるページと除いたページ（理由つき）、既存の sitemap との比較が出ます。sitemap.xml はコピーかダウンロードで受け取れます。",
+      "除くのは、robots.txt で禁止、別ホスト、クエリ付き、管理画面などのパス、HTML 以外、エラー、リダイレクト元、noindex、canonical が別URLのページです。",
+      "テスト環境を巡回して本番の sitemap を作るときは、出力するドメインに本番のURLを入れます。",
+      "「ローカルで実行」は、手元で npm run dev を起動したときだけ表示されます。表示されない場合は、画面のコマンドをターミナルに貼って実行してください。",
+      "JavaScript で描画されるリンクは拾えません。lastmod などは出力しません。",
+    ],
+    en: [
+      "Enter the URL, the number of pages to visit and the delay. Start with 5 to 10 pages.",
+      "Tick the box confirming the site is yours or you have permission, then press “Run locally”.",
+      "When it finishes, you get the pages included, the pages left out (with reasons) and the comparison with the existing sitemap. Copy or download the sitemap.xml.",
+      "Left out: pages disallowed by robots.txt, on another host, with a query string, on admin paths, not HTML, errors, redirect sources, noindex, or with a different canonical URL.",
+      "When you crawl a test site to build the production sitemap, enter the production URL as the output domain.",
+      "“Run locally” only appears when you start npm run dev on your machine. If it is not shown, paste the command on screen into a terminal.",
+      "Links rendered by JavaScript are not found. lastmod and similar fields are not written.",
+    ],
+  },
 };
