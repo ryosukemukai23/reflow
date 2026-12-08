@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { rewriteCssUrls, rewriteHtmlExtras } from "../src/features/clone/rewrite";
 
 const args = process.argv.slice(2);
 const flag = (name: string, def: string): string => {
@@ -146,13 +147,18 @@ async function main(): Promise<void> {
 
   const pageByUrl = new Map(pages.map((pg) => [pg.base.split('#')[0], pg.name]));
   for (const p of pages) {
-    const html = p.html.replace(
+    const replaced = p.html.replace(
       /\b(src|href|poster)=(["'])(.*?)\2/gi,
       (m, attr: string, q: string, v: string) => {
         const local = lookup(v, p.base);
         if (local) return attr + '=' + q + rel(p.name, local) + q;
         return fixRef(attr, q, v, p.base, m, pageByUrl);
       },
+    );
+    const html = rewriteHtmlExtras(
+      replaced,
+      (v) => lookup(v, p.base),
+      (local) => rel(p.name, local),
     );
     await write(p.name, html);
   }
@@ -161,13 +167,11 @@ async function main(): Promise<void> {
   for (const a of assets.values()) {
     if (!a.body) continue;
     if (a.local.startsWith("assets/css/")) {
-      const css = a.body
-        .toString("utf8")
-        .replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/g, (m, _q: string, v: string) => {
-          if (/^data:/i.test(v)) return m;
-          const local = lookup(v, a.url);
-          return local ? `url("${rel(a.local, local)}")` : m;
-        });
+      const css = rewriteCssUrls(
+        a.body.toString("utf8"),
+        (v) => lookup(v, a.url),
+        (local) => rel(a.local, local),
+      );
       await write(a.local, css);
     } else {
       await write(a.local, a.body);

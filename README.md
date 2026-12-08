@@ -43,7 +43,7 @@
 
 - privacy: Privacy Scanner。完成、目視確認済み
 - cleanup / resize / merge: 使い方の表示のみ確認。機能本体は未確認
-- clone: CLI と画面（ZIP 保存まで）確認済み。未対応は srcset とインライン style の url()
+- clone: CLI と画面（ZIP 保存まで）確認済み。srcset、style 属性、<style> の url() の書き換えに対応（src/features/clone/rewrite.ts、2026-12-08）。srcset は保存できた候補だけをローカルパスにし、保存されなかった候補は元の URL のまま残す。travelwest.jp の1ページ（assets 90件）で画面が崩れないことを確認済み。複数候補の srcset と url() の置き換えは、実ページでは未確認（単体テストのみ）
 - check: 公開前チェック。CLI・bridge・画面とも確認済み
 - sitemap: CLI・既存 sitemap との比較・bridge・画面とも確認済み
 - seccheck: 公開前セキュリティチェック CLI（画面は無い）。example.com で実サイトの動作を確認済み（2026-12-08、WARN 5・INFO 1）。詳細は末尾の「seccheck CLI」
@@ -82,7 +82,7 @@ path-convert の進捗:
 
 1. [ ] seccheck の実機確認を広げる（自分の案件サイトで、robots.txt で一部を禁止しているサイト・IPv6 のサイト）。結果を見て、bridge と画面を作るか決める（§5 の方針に従う）
 2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
-3. [ ] clone の改善: srcset、インライン style の url()
+3. [ ] cli/clone.ts と cli/robots.ts の robots.txt 判定を、seccheck の robots.ts（RFC 9309）に合わせる
 4. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
 
 ## 5. 落とし穴（主要6つ。全文は docs/pitfalls.md）
@@ -127,7 +127,7 @@ Webサイトの基本的なセキュリティ設定と、公開されている�
 - User-agent: * のルールを使う。* のグループが複数あればまとめる
 - RFC 9309 に合わせ、一致したルールのうち最も長いパターンを採用し、同じ長さなら Allow を優先する。* と末尾の $ に対応し、パス＋クエリで判定する
 - 2xx はルールを適用、4xx は許可扱い、5xx・3xx・通信エラーは検査を中止する（終了コード2）
-- check と sitemap が使う cli/robots.ts は別の実装で、今回の変更は入っていない
+- check と sitemap が使う cli/robots.ts と、cli/clone.ts の allowedByRobots は別の古い実装で、今回の変更は入っていない（§4 の3番）
 
 ### 出力
 
