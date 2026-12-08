@@ -4,8 +4,6 @@ export const SRCSET_ATTR = "srcset";
 
 export const META_URL_KEYS = ["og:image"] as const;
 
-export const SKIP_SCHEMES = ["mailto:", "tel:", "data:", "javascript:"] as const;
-
 export const HTML_EXTENSIONS = [".html", ".htm"] as const;
 
 export const CSS_EXTENSIONS = [".css"] as const;
