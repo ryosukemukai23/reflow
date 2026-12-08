@@ -1,6 +1,5 @@
 import { createElement, lazy, type ComponentType, type LazyExoticComponent } from "react";
 import { Usage } from "@/components/Usage";
-import { USAGE } from "./usage";
 
 export interface Tool {
   id: string;
@@ -18,14 +17,14 @@ function tool(id: string, label: string, load: Loader): Tool {
       const mod = await load();
       const Inner = mod.default;
       const Wrapped: ComponentType = () =>
-        createElement("div", null, createElement(Usage, { steps: USAGE[id] ?? [] }), createElement(Inner));
+        createElement("div", null, createElement(Usage, { id }), createElement(Inner));
       return { default: Wrapped };
     }),
   };
 }
 
 export const TOOLS: Tool[] = [
-  tool("fix", "Responsive Fix", () => import("@/features/responsive-fix/ResponsiveFix")),
+  tool("privacy", "Privacy Scanner", () => import("@/features/privacy/PrivacyTool")),
   tool("cleanup", "CSS クリーンアップ", () => import("@/features/cleanup/CleanupTool")),
   tool("resize", "画像リサイズ", () => import("@/features/resize/ResizeTool")),
   tool("merge", "コード差分", () => import("@/features/merge/MergeTool")),

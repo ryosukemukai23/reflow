@@ -1,11 +1,4 @@
 export const USAGE: Record<string, string[]> = {
-  fix: [
-    "検査したいHTMLとCSSを入力します。",
-    "5つの画面幅で、横はみ出しなどの崩れを検出します。",
-    "検出結果をもとに、修正用のCSSを生成します。",
-    "生成したCSSを当てて再検証し、崩れが残っていないか確認します。",
-    "この画面の検証はiframeの中で行うため、外部CSS・JSは読み込まれません。URLや外部ファイルを含めて検査するときは、ターミナルで npm run rfix -- <file.html または URL> --json を実行します（出力は rfix-out/fix.css と rfix-out/report.json）。",
-  ],
   cleanup: [
     "対象のHTML・CSS・JS・画像を入力します。",
     "使われていないCSS・画像・JSを検出します。",
