@@ -138,6 +138,15 @@
   - 出力: 重大/警告/情報に分け、修正例（.htaccess、Vercel の headers 設定など）を添える
   - 実装: 手元の Node（bridge か CLI、fetch）。ブラウザは CORS でヘッダーを読めない。Vercel 上では手順のみ表示。J と巡回結果を共有。間隔3秒以上、ページ数に上限
   - 守ること: 対象は自分が管理するサイト、または書面で許可を得たサイトのみ。画面に明記し、実行前に確認チェックを入れる。検出した秘密情報は伏せて表示。「問題なし」は安全の保証ではない旨を表示。外部診断サービスにURLを送る方式は避ける。ZAP/nuclei 等は組み込まず案内に留める
+  - 設計メモ（RYOSUKE 承認、2026-12-08）: 別コマンド npm run seccheck。check とは分ける
+    - 構成: cli/seccheck.ts（引数・通信）と src/features/seccheck/rules.ts（判定だけの純粋関数。テスト対象）。Playwright は使わず fetch のみ。robots は cli/robots.ts の loadRobots を再利用
+    - 型: SecCode と SecFinding を新設。Severity、countBySeverity、exitCode は check の rules.ts から流用（dedupe は Finding の形を確認してから決める）。check の FindingCode には足さない
+    - 引数: <URL> [--delay 3以上] [--paths 10まで] [--json] --confirm（自分のサイト、または許可を得たサイトだと確認する。無ければ実行しない）
+    - 第1段の範囲: (1) 1ページ分のヘッダー検査 (2) そのHTMLの検査（target=_blank の rel、外部スクリプトの SRI、console.log、テストURL） (3) 露出パスは固定リスト10件まで（/.git/HEAD、/.env、/wp-config.php.bak、/debug.log、/phpinfo.php など）
+    - 露出パスの判定: ステータス200だけでは判定しない（404 を 200 で返すサイトがある）。中身の特徴（.git/HEAD は ref: で始まる、など）まで確認し、本文は保存・表示しない
+    - 通信: 間隔3秒以上、タイムアウト、他ホストへのリダイレクトは追わない、User-Agent は reflow と名乗る。robots.txt で禁止されたパスは叩かない
+    - 第1段に入れない: Cookie、証明書の期限、WordPress の検査、巡回（第2段以降）
+    - 順序: rules.ts とテスト → CLI → 自分のサイトで実機確認 → bridge（許可コマンドに追加。引数は検証して配列で渡す） → 画面（no-bridge の説明は sitemap と同じ形）
 
 - AC. スマホ用 Mini DevTools（未着手・案のみ、動作は未確認）
   - 目的: スマホの Chrome では source を見られない・触れないので、スマホだけで HTML・CSS・JS を軽く確認・編集できるようにする。reflow をスマホで開いて使うため、Vercel 上で動く前提（bridge は dev 専用で使えない）
