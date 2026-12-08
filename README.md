@@ -72,7 +72,6 @@ path-convert の進捗:
 
 未確認:
 
-- path-convert: 統合処理・画面動作は未確認
 - sitemap: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap
 - check: 実際の切断での再試行、本番サイトでの誤検出
 - seccheck: IPv6 で接続するサイト、robots.txt で一部を禁止しているサイト、遅いサーバーでのタイムアウトは実機で未確認
