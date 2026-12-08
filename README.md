@@ -46,7 +46,7 @@
 - clone: CLI と画面（ZIP 保存まで）確認済み。srcset、style 属性、<style> の url() の書き換えに対応（src/features/clone/rewrite.ts、2026-12-08）。srcset は保存できた候補だけをローカルパスにし、保存されなかった候補は元の URL のまま残す。travelwest.jp の1ページ（assets 90件）で画面が崩れないことを確認済み。複数候補の srcset と url() の置き換えは、実ページでは未確認（単体テストのみ）
 - check: 公開前チェック。CLI・bridge・画面とも確認済み
 - sitemap: CLI・既存 sitemap との比較・bridge・画面とも確認済み
-- seccheck: 公開前セキュリティチェック CLI（画面は無い）。example.com で実サイトの動作を確認済み（2026-12-08、WARN 5・INFO 1）。詳細は末尾の「seccheck CLI」
+- seccheck: 公開前セキュリティチェック CLI（画面は無い）。example.com（2026-12-08、WARN 5・INFO 1）と travelwest.jp（同日、ERROR 0・WARN 77・INFO 2）で実サイトの動作を確認済み。詳細は末尾の「seccheck CLI」
 - responsive-fix: 画面は削除。CLI の rfix は残す（実機テスト未確認）
 - clone / check / sitemap: 公開版（bridge なし）の説明を、理由・手順1〜3・npm run dev のかんたんな方法に書き換え（公開版相当 npm run build && npx vite preview で ja の見た目を確認済み。英語表示は未確認）
 - path-convert: T パス形式の一括変換を実装中。ブラウザ内でのHTML参照変換を想定
@@ -74,12 +74,12 @@ path-convert の進捗:
 
 - sitemap: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap
 - check: 実際の切断での再試行、本番サイトでの誤検出
-- seccheck: IPv6 で接続するサイト、robots.txt で一部を禁止しているサイト、遅いサーバーでのタイムアウトは実機で未確認
+- seccheck: seccheck 自体が IPv6 で接続したか（AAAA があるサイトで検査が通ることと curl -6 での接続は確認済み）、遅いサーバーでのタイムアウトは実機で未確認
 - npm audit 6件は開発ツールのみ（--omit=dev は0件）。vitest・vite の更新は見送り中
 
 ## 4. 次にやること（上から順）
 
-1. [ ] seccheck の実機確認を広げる（自分の案件サイトで、robots.txt で一部を禁止しているサイト・IPv6 のサイト）。結果を見て、bridge と画面を作るか決める（§5 の方針に従う）
+1. [ ] seccheck の実機確認の残り（seccheck が IPv6 で接続したかの確認、遅いサーバーでのタイムアウト）。結果を見て、bridge と画面を作るか決める（§5 の方針に従う）
 2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
 3. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
 
@@ -149,7 +149,10 @@ Webサイトの基本的なセキュリティ設定と、公開されている�
 - www.example.com はリダイレクトせずにそのまま検査が通る
 - JSON 出力（--json）でも、target と各指摘の url からクエリ・フラグメントが消える（リクエストにはクエリを付けて送る）
 - reflow の公開URLに vercel.json のセキュリティヘッダー（CSP など）を適用後、ERROR 0・WARN 0・INFO 0（2026-12-08）。画面（Console に CSP 違反なし、テーマ切り替え、各ツール）も確認済み
-- 未確認: IPv6 で接続するサイト、robots.txt で一部を禁止しているサイト、遅いサーバーでのタイムアウト
+- travelwest.jp で ERROR 0・WARN 77・INFO 2（2026-12-08）。機密ファイルの検出なし。target-blank-noopener が大半で、同じリンクが重複して出る（URL単位でまとめる処理は未実装）
+- robots.txt で /domestic/air_test を禁止しているサイトで、禁止パスを直接指定すると robots-skipped（INFO）で出て終了コード 0。トップページの検査では禁止パスが対象に入らないので出ない
+- travelwest.jp は AAAA があり、curl -6 で接続できる。seccheck が IPv6 を使ったかは出力から分からず未確認
+- 未確認: seccheck 自体が IPv6 で接続したか、遅いサーバーでのタイムアウト
 
 ### 注意事項
 
