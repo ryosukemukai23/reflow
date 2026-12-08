@@ -65,7 +65,7 @@ path-convert の進捗:
 - 画面（PathConvertTool）接続済み、tools.ts・辞書・usage に登録済み。出力3形式（相対・ルート相対・絶対）× index 形式2種（ファイル・ディレクトリ）を画面で確認。canonical・og:image の絶対URL化、クエリ・ハッシュの保持、外部URLが変わらないこと、ダウンロードZIPの中身（相対＋ディレクトリ形式）を確認済み
 - convert-canonical.test.ts: canonical が3形式×2 index 形式で同じ結果になる回帰テスト6件
 - convertZip: missingTarget 警告（参照先がZIPに無い。index.html 補完あり、ファイル×参照先ごとに重複除去）、解凍後サイズ上限 MAX_UNCOMPRESSED_BYTES=300MB（extractedTooLarge。事前は JSZip 内部の _data.uncompressedSize、事後は実サイズで確認）。convertRef に onTarget を追加。テスト7件（convert-zip-checks.test.ts）
-- TypeScript・ESLint・Vitest 全40ファイル、539テスト成功
+- TypeScript・ESLint・Vitest 全40ファイル、541テスト成功
 - git diff --check 成功
 - missingTarget 警告と解凍後サイズ上限（300MB）は画面で確認済み（2026-12-08。警告は参照先が無い分だけ出て、330MBの ZIP は extractedTooLarge で止まり画面は固まらない）
 - トップフォルダ付き ZIP（site/index.html の形）は、全ファイルが1つのフォルダの下にあり直下にファイルが無いときだけ、そのフォルダをルートとして扱う（detectTopFolder。__MACOSX/ と .DS_Store は数えない）。警告 topFolderRoot で案内し、出力 ZIP のフォルダ構成は変えない。画面（ja・en）で確認済み（2026-12-08。ルート相対が /img/a.png になり、出力 ZIP は site/ のまま）
@@ -79,7 +79,7 @@ path-convert の進捗:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] seccheck の実機確認の残り（seccheck が IPv6 で接続したかの確認、遅いサーバーでのタイムアウト）。結果を見て、bridge と画面を作るか決める（§5 の方針に従う）
+1. [ ] seccheck の実機確認の残り（seccheck が IPv6 で接続したかの確認、遅いサーバーでのタイムアウト）。bridge と画面は、非エンジニアに使わせる必要が出てから作る（§5 の方針に従う）。確認コマンド: npm run seccheck -- <URL> --confirm（同じクライアント先サイトへの実行は最小限にする）
 2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
 3. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
 
@@ -149,7 +149,8 @@ Webサイトの基本的なセキュリティ設定と、公開されている�
 - www.example.com はリダイレクトせずにそのまま検査が通る
 - JSON 出力（--json）でも、target と各指摘の url からクエリ・フラグメントが消える（リクエストにはクエリを付けて送る）
 - reflow の公開URLに vercel.json のセキュリティヘッダー（CSP など）を適用後、ERROR 0・WARN 0・INFO 0（2026-12-08）。画面（Console に CSP 違反なし、テーマ切り替え、各ツール）も確認済み
-- travelwest.jp で ERROR 0・WARN 77・INFO 2（2026-12-08）。機密ファイルの検出なし。target-blank-noopener が大半で、同じリンクが重複して出る（URL単位でまとめる処理は未実装）
+- travelwest.jp で ERROR 0・WARN 77・INFO 2（2026-12-08）。機密ファイルの検出なし。target-blank-noopener が大半で、同じリンクが重複して出る
+- 重複まとめ: groupSecFindings（src/features/seccheck/rules.ts）が、同じ (code, url, detail) の指摘を1件にして ×N で表示する。JSON の findings には count が付く。集計（ERROR・WARN・INFO）はまとめる前の件数のまま。travelwest.jp で79件が36件の表示になることを確認済み（2026-12-08）
 - robots.txt で /domestic/air_test を禁止しているサイトで、禁止パスを直接指定すると robots-skipped（INFO）で出て終了コード 0。トップページの検査では禁止パスが対象に入らないので出ない
 - travelwest.jp は AAAA があり、curl -6 で接続できる。seccheck が IPv6 を使ったかは出力から分からず未確認
 - 未確認: seccheck 自体が IPv6 で接続したか、遅いサーバーでのタイムアウト

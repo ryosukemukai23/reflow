@@ -19,6 +19,7 @@ export interface SecFinding {
   severity: Severity;
   url: string;
   detail?: string;
+  count?: number;
 }
 
 export function dedupeSecFindings(findings: readonly SecFinding[]): SecFinding[] {
@@ -350,4 +351,25 @@ export function sanitizeFindings(findings: readonly SecFinding[]): SecFinding[] 
 
     return safe;
   });
+}
+
+/**
+ * 同じ (code, url, detail) の指摘を1件にまとめ、2件以上のものには count を付ける。
+ * 集計（countBySeverity）はまとめる前の指摘で行うこと。
+ */
+export function groupSecFindings(findings: readonly SecFinding[]): SecFinding[] {
+  const groups = new Map<string, SecFinding>();
+
+  for (const finding of findings) {
+    const key = [finding.code, finding.url, finding.detail ?? ""].join("\u0000");
+    const existing = groups.get(key);
+
+    if (existing) {
+      existing.count = (existing.count ?? 1) + 1;
+    } else {
+      groups.set(key, { ...finding });
+    }
+  }
+
+  return [...groups.values()];
 }

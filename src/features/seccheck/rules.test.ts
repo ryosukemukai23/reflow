@@ -329,3 +329,39 @@ describe("出力前のマスキング", () => {
     ]);
   });
 });
+
+describe("groupSecFindings", () => {
+  it("同じ指摘は1件にまとめて count を付け、違う指摘は残す", async () => {
+    const { groupSecFindings } = await import("./rules");
+    const a = {
+      code: "target-blank-noopener" as const,
+      severity: "warn" as const,
+      url: "https://example.com/",
+      detail: "https://a.example/",
+    };
+    const result = groupSecFindings([
+      a,
+      { ...a },
+      { ...a, detail: "https://b.example/" },
+      { ...a },
+    ]);
+
+    expect(result).toHaveLength(2);
+    expect(result[0]?.count).toBe(3);
+    expect(result[1]?.count).toBeUndefined();
+  });
+
+  it("元の配列を書き換えない", async () => {
+    const { groupSecFindings } = await import("./rules");
+    const a: SecFinding = {
+      code: "console-log",
+      severity: "info",
+      url: "https://example.com/",
+    };
+    const input: SecFinding[] = [a, { ...a }];
+
+    groupSecFindings(input);
+
+    expect(input[0]?.count).toBeUndefined();
+  });
+});

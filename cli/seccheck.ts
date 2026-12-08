@@ -6,6 +6,7 @@ import {
   htmlFindings,
   maskUrl,
   sanitizeFindings,
+  groupSecFindings,
   type SecFinding,
 } from "../src/features/seccheck/rules";
 import { requestSafe } from "../src/features/seccheck/request";
@@ -103,9 +104,10 @@ function printFindings(result: ScanResult): void {
   } else {
     for (const finding of result.findings) {
       const detail = finding.detail ? ` (${finding.detail})` : "";
+      const times = finding.count && finding.count > 1 ? ` ×${finding.count}` : "";
 
       console.log(
-        `[${finding.severity.toUpperCase()}] ${finding.code}${detail}`,
+        `[${finding.severity.toUpperCase()}] ${finding.code}${detail}${times}`,
       );
       console.log(`  URL: ${finding.url}`);
     }
@@ -116,6 +118,7 @@ function printFindings(result: ScanResult): void {
   console.log(`ERROR: ${result.summary.error}`);
   console.log(`WARN : ${result.summary.warn}`);
   console.log(`INFO : ${result.summary.info}`);
+  console.log(`まとめ後: ${result.findings.length} 件（同じ指摘は ×N で表示）`);
 }
 
 function printJson(result: ScanResult): void {
@@ -187,7 +190,7 @@ async function scan(target: string): Promise<ScanResult> {
   return {
     target: maskUrl(initialUrl.href),
     scannedAt: new Date().toISOString(),
-    findings: safeFindings,
+    findings: groupSecFindings(safeFindings),
     summary,
     exitCode: exitCode(safeFindings),
   };
