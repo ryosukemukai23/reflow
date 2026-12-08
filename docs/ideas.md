@@ -148,7 +148,7 @@
     - 第1段に入れない: Cookie、証明書の期限、WordPress の検査、巡回（第2段以降）
     - 順序: rules.ts とテスト → CLI → 自分のサイトで実機確認 → bridge（許可コマンドに追加。引数は検証して配列で渡す） → 画面（no-bridge の説明は sitemap と同じ形）
 
-- AC. スマホ用 Mini DevTools（未着手・案のみ、動作は未確認）
+- AC. スマホ用 Mini DevTools（見送り・2026-12-08。既存の Eruda（ブックマークレット、Firefox Android の拡張）で足りるため。URL 取得を作るなら、許可リスト・サイズ上限・回数制限の設計が先に要る。必要になったら (1) の貼り付け編集 + iframe プレビューから）
   - 目的: スマホの Chrome では source を見られない・触れないので、スマホだけで HTML・CSS・JS を軽く確認・編集できるようにする。reflow をスマホで開いて使うため、Vercel 上で動く前提（bridge は dev 専用で使えない）
   - 機能: HTML/CSS 編集とライブプレビュー、JS 実行、Console（console.log とエラー表示）、DOM 構造の確認、要素をタップして選択、選択要素の色・余白の変更、CSS コピー、変更リセット。中優先: 画面幅の切り替え、localStorage の確認。低優先: Network
   - 実現方法の3案: (1) reflow 内で HTML/CSS/JS を貼って編集し、iframe でプレビュー。ブラウザ内で完結し、最初に作る (2) URL を入れて他サイトを取得して表示 (3) ブックマークレットや外部スクリプトで対象サイトの DOM を直接操作
