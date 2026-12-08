@@ -65,6 +65,8 @@
 - src/features/<tool>/: ロジック（純粋関数 + *.test.ts）と *Tool.tsx
 - cli/rfix.ts: 検査 CLI。検出・修正ロジックは features/responsive-fix と共有
 - cli/clone.ts: URL保存 CLI（Playwright）
+- cli/check.ts: 公開前チェック CLI（npm run sitecheck -- <URL> [--pages 5] [--delay 5] [--links 30] [--widths 375,768,1280] [--test-host a,b] [--json]）。判定ロジックは src/features/check/rules.ts（純粋関数 + rules.test.ts）。指摘は日本語の文ではなくコード（FindingCode）で持つ。終了コードは error があれば1、なければ0、実行エラーは2
+- cli/robots.ts: robots.txt の判定（check.ts 用）。clone.ts には同じ処理が残っていて、まだ共通化していない
 - cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping、/__reflow/run（clone の実行）、GET /__reflow/zip?name=<保存名>（clone-out/<保存名>/ を ZIP で返す）を足す。Web 画面から clone をローカル実行し、結果を ZIP で受け取る
 
 ツール一覧:
@@ -74,6 +76,7 @@
 - cleanup: 未使用CSS/画像/JSの検出、SCSS分割
 - resize: 画像の一括リサイズ
 - merge: 行単位LCS差分
+- check: 公開前チェック（CLI のみ。bridge と画面は未着手）。リンク切れ・読み込み失敗、noindex（meta と X-Robots-Tag）、テストURLの残り、3幅の横スクロールを検出する
 - clone: URLを指定してHTML・CSS・JS・画像・フォントを保存し、パスをローカルに書き換える。画面（features/clone）はコマンド表示、dev 時のみ「ローカルで実行」ボタンと出力欄を表示する
 
 clone の仕様:
@@ -94,17 +97,20 @@ clone の仕様:
 - clone の未対応: srcset、インライン style の url()。元のJSが残るサイトは、開いたときに表示が崩れることがある。画面からの ZIP ダウンロードは実装済みで、保存と中身を目視確認済み（RYOSUKE）。ZIP の上限は約300MB。
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
 - 画面の目視確認は、clone の動作と、cleanup・resize・merge の使い方の表示のみ。Privacy Scanner の日本語表示は確認済み（2026-12-08）。全ツールの英語表示も確認済み（2026-12-08）。cleanup・resize・merge の機能本体は未確認。
+- check CLI は2026-12-08に実機確認済み。意図的に引っかかるHTML（noindex、テストURL2件、900px要素）で、noindex・test-url・横スクロール（375/768で検出、1280で非検出）が出ることを確認。example.com は指摘0件。test.medibody.info では noindex（X-Robots-Tag）が3ページで出た。
+- check の未確認: 接続エラーの再試行（1回再試行し、それでも接続できなければ warn）は、npm run check の通過のみで、実際の切断での動作は未確認。初回の実行では、profile/ と golf/ で ECONNRESET が起きたが、2回目は再現しなかった（原因は未確認）。リンク切れが 404 で出るケース、本番サイトでの誤検出の有無も未確認。
 - rfix CLI の実機テストは未確認。
 - npm audit は6件（moderate 3、high 1、critical 2）。すべて開発ツール（vitest、vite、esbuild、tinypool）の依存で、npm audit --omit=dev は0件。本番のコードには影響しない。直すには vitest 2→5、vite 5→8 のメジャー更新が要るため、今は見送り（2026-12-07 判断）。
 
 ## 4. 次にやること（上から順）
 
 1. [ ] 公開URL（https://reflow-ashen.vercel.app/）で、English ボタン・Privacy Scanner・5ツールの英語表示を確認する（2026-12-08 に push 済み。公開URLでの確認は未記録）。
-2. [ ] 優先一覧の2番（J ヘルスチェック + AB セキュリティチェック）に着手する。CLI の rfix を土台にするか、作り直すかを先に決める。
-3. [ ] clone の改善: srcset、インライン style の url()。
-4. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
-5. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
-6. [ ] 開発ツールの更新を検討（vitest 2→5、vite 5→8。破壊的変更あり）。別ブランチで npm run check と npm run dev、clone の画面実行を確認してから入れる。npm audit fix --force は使わない。
+2. [ ] J ヘルスチェックの続き: bridge に cmd=check を足す（引数は clone と同じく厳しく検査し、§5 の許可リストに追加）。画面（日英。指摘コードを t() で表示）。Vercel 上では実行ボタンを出さず、手順だけ表示する。
+3. [ ] J の次の範囲: メタ情報（title/description/OGP）、sitemap（R）、alt 抜けなど。AB セキュリティチェックは別に着手する。
+4. [ ] clone の改善: srcset、インライン style の url()。
+5. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
+6. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
+7. [ ] 開発ツールの更新を検討（vitest 2→5、vite 5→8。破壊的変更あり）。別ブランチで npm run check と npm run dev、clone の画面実行を確認してから入れる。npm audit fix --force は使わない。
 
 ## 5. 落とし穴
 
@@ -121,6 +127,7 @@ clone の仕様:
 - dev を起動したまま別のターミナルで npm run dev を実行すると、5174 など別ポートで起動する。pkill -f vite で止めてから起動し直す。
 - 長いコマンドは1行ずつ貼る。ターミナルの折り返しで2つのコマンドが連結され、保存先が clone-out/site-linkednpm になったことがある。
 - ターミナルに cat > や python3 - を含む長いコマンドを貼ると、途中が抜けてファイルが作られないことがある。バッククォートを含むコードは特に切れやすい（heredoc> で待機したら Ctrl+C）。貼ったあとに ls と grep と npm run check で必ず確認する（clone.ts と command.test.ts がこれで一度抜けた）。
+- page.evaluate に関数（特にアロー関数を含むもの）を渡すと、tsx（esbuild）が __name という補助コードを差し込み、ブラウザ側で ReferenceError: __name is not defined になる。cli/check.ts では、評価コードを文字列（INFO_SRC、WIDTH_SRC）で渡して避けた。rfix は inspect.page.js を文字列で渡している。
 - zsh では grep の --include=*.ts がファイル名の展開と解釈されて失敗する。引用符で囲む。
 - ターミナルのコマンドにコメント（#）を付けない（zsh で command not found: # になる）。
 - README を触る前は git status --short で未コミットを確認する。壊れたら git restore README.md。
@@ -291,6 +298,7 @@ clone の仕様:
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
+| 2026-12-08 | Claude | J ヘルスチェックの最初の範囲を CLI で実装（cli/check.ts、cli/robots.ts、src/features/check/rules.ts とテスト10件）。評価コードを文字列で渡して __name エラーを回避。接続エラーは1回再試行し、確定しない失敗は warn にした | npm run check 通過（9ファイル・57件）。意図的に引っかかるHTMLで実機確認済み。再試行の実効性は未確認。bridge と画面は未着手。次は §4 の2番 |
 | 2026-12-08 | Claude | cleanup・resize・merge・clone、共通UI、メニュー名、使い方を日英対応にした（src/i18n/dict/ に分割、usage.ts に統一して src/app/usage.ts を削除）。formatSize に locale を渡す。validateClone はエラーキーを返し、resize の例外はコードにした | npm run check 通過（8ファイル・47件）。英語表示は目視確認済み（RYOSUKE）。push 済み。公開URLでの確認は未記録。次は §4 の1番 |
 | 2026-12-08 | Claude | Privacy Scanner（検出・伏せ字・復元、日英）と src/i18n を追加。Responsive Fix の画面と、画面専用だった sample.ts・scan.ts を削除（CLI の rfix は残す）。優先一覧の1番に着手 | Privacy Scanner の画面は目視確認済み（RYOSUKE）。push 済み（90c3785）。公開URLでの確認は未記録 |
 | 2026-12-07 | Claude | archiver を packer に置き換え（pack.ts + テスト + UI + ZIP出力 + フォルダD&D）。clone CLI、Site Clone 画面、dev 用の橋渡し（cli/bridge.ts）を追加。clone のリンク書き換え（fixRef）を追加。vite.config.ts と lint から clone-out を除外。README を引き継ぎ形式に再構成 | npm run check 通過（5ファイル・26件）。clone は test.medibody.info で9ページ取得、画面実行、ページ間リンクまで確認済み。packer は削除済み。使い方の表示は5ツールとも確認済み。次は §4 の1番 |
