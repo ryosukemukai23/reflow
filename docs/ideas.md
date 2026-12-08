@@ -2,36 +2,39 @@
 
 次の機能を決めるときだけ読む。
 
+reflow の目的の一つは、転職の面接で見せるポートフォリオ（2026-12-08）。公開URLで動かして見せられるブラウザ内ツールを優先する。Playwright を使うもの（M、AD の URL 入力）は手元でしか動かない。
+
 ## 機能候補：優先一覧（2026-12-07・見立てで、実測ではない）
 
 詳細は、下の A〜AB を見る。3つのAI（Claude、Gemini、ChatGPT 系）と、判定基準（速度・正確さ・機密で AI に勝てるか）で絞った。
 
 最初に作る（この順）:
-1. Privacy Scanner（Z、AA。ブラウザ内。最優先）
-2. J ヘルスチェック + AB セキュリティチェック（巡回結果を共有。R sitemap、メタ一覧、タグ抜けも同じ巡回で）
-3. T パス形式の一括変換（AI との比較実験もする）
+1. Privacy Scanner（Z、AA。ブラウザ内。最優先）← 完成
+2. J ヘルスチェック + AB セキュリティチェック（巡回結果を共有。R sitemap、メタ一覧、タグ抜けも同じ巡回で）← J・R・AB の CLI は完成（AB の bridge と画面は保留）。メタ一覧・タグ抜けは未着手
+3. T パス形式の一括変換（AI との比較実験もする）← 実装済み・画面確認済み（比較実験の記録は無い）
 4. Data Cleaner（CSV。Z の csv-diff-align と統合）
 5. Folder Analyzer（SHA-256 の重複検出）
 6. project-vault（O と統合。T の公開ディレクトリ設定の保存先）
 
-条件つき: A Tailwind 変換、S のうち WebP + srcset、encoding-lint、C/W 比較ビュー・プレビュー（E と W は統合）
-後回し: PDF、Document Generator、B 部品一覧（規約確認が先）
-見送り: I JS→TS、K jQuery、Q 3D化、media、git-release-note、portfolio-audit、Dependency Auditor、Build Log Analyzer
+次に作る（2026-12-08 決定）: C（cleanup・merge の差分の採用/却下 + Undo/Redo。V の優先案）。4〜6 は、必要になってから判断する。
+
+条件つき: S のうち WebP + srcset、encoding-lint、C/W 比較ビュー・プレビュー（E と W は統合）
+後回し: PDF、Document Generator
+見送り: A Tailwind 変換、I JS→TS、K jQuery、Q 3D化、media、git-release-note、portfolio-audit、Dependency Auditor、Build Log Analyzer
 
 方針: 機能数より、3〜5個を作り込む（大量処理、差分確認、エラー理由の表示、元データを壊さない、再現性、テスト）。画面に「ブラウザ完結 / 手元でのみ」のバッジを出す。
 
 ## 機能候補（未着手・2026-12-07 時点）
 
-- A. CSS/HTML → Tailwind 変換（小さな部品向け。構造セレクタ・擬似要素は手直しが残る）
-- B. 部品一覧（カード、ボタン）。出典URL・取得日・ライセンスのメモ必須。取得間隔は3秒以上、robots.txt を守る
-- C. ビフォー/アフター比較ビュー（cleanup、merge）
+- A. CSS/HTML → Tailwind 変換（見送り・2026-12-08。AI でできるため。以下は当初の案: 小さな部品向け。構造セレクタ・擬似要素は手直しが残る）
+- C. ビフォー/アフター比較ビュー（cleanup、merge）【次に作る・2026-12-08 決定。差分の採用/却下 + Undo/Redo。V の優先案と同じ】
 - D. ツール間の受け渡し（clone → fix → cleanup）
 - E. レスポンシブ・プレビュー（375 / 768 / 1280px）
 - F. clone 結果のプレビュー
 - G. 進捗とキャンセル（Web Worker）
 - H. 作業の自動保存・処理履歴（IndexedDB）
 - I. JS → TypeScript 変換（見送り寄り）
-- J. 公開前ヘルスチェック（Playwright。未着手・設計案のみ、動作は未確認）
+- J. 公開前ヘルスチェック（実装済み。CLI・bridge・画面とも確認済み。以下は当初の案）
   - チェック項目: リンク切れ、画像/CSS/JSの404、コンソールエラー、混在コンテンツ、alt 抜け
   - 公開前の事故: noindex の残り、title/description/OGP/favicon、robots.txt/sitemap.xml、テストURL（test.xxx.info、localhost）の残り、ダミーテキスト（lorem ipsum、ダミー、TODO）、フォーム送信先
   - 見た目: 375/768/1280px で横スクロール検出（scrollWidth > innerWidth）、はみ出し要素の一覧、スクリーンショット
@@ -53,7 +56,7 @@
 - O. 修正ルールの保存（案のみ）: 案件ごとの置換ルール（テストURL→本番URL 等）を IndexedDB に保存して再利用する
 - P. ファイルツリー表示と選択処理（案のみ）: フォルダを読み込み、ツリーで選んだファイルだけ処理する。差分は1件ずつ採用/却下できる
 - 方針メモ: 自動化の価値は、AI にできない「再現性」「全件検査」「コードを外に出さない」「実際の描画結果の確認」。フォルダ修正は Claude Code 等の AI でも可能なので、手順が決まった繰り返し作業に絞る
-- Q. 画像の3D化（未着手・案のみ、動作は未確認）
+- Q. 画像の3D化（見送り・2026-12-08。AI が向いている領域で、reflow の主題（案件の実務ツール）から外れるため。以下は当初の案）
   - SVG（ロゴ・文字）: three.js の SVGLoader + ExtrudeGeometry で厚み・面取り・色を調整。GLB か three.js スニペットで書き出し。確実にできる
   - PNG ロゴ: 輪郭トレースで SVG 化してから同じ手順。単色の単純な形のみ
   - 写真: 本物の3Dは不可。疑似3D（深度推定でのパララックス、板を傾ける、シルエット押し出し）。見栄えは入力次第
@@ -71,7 +74,7 @@
   - 公開前: OGP 画像の一括生成、favicon 一式の生成、リダイレクト表（.htaccess 等）の生成、全ページの title/description/h1 の一覧
   - 優先案: (1) WebP 変換 + srcset 書き出し (2) パスの一括置換 (3) メタ情報の一覧 (4) リダイレクト表
   - 価値の基準: ルールが決まっていて、対象が多く、結果が毎回同じ作業
-- T. パス形式の一括変換（未着手・案のみ、動作は未確認）
+- T. パス形式の一括変換（実装済み・画面確認済み。以下は当初の案。AI との比較実験の記録は無い）
   - 3種類: 相対（../assets/a.png）、ルート相対（/assets/a.png）、絶対URL（https://example.com/assets/a.png）から1つ選び、プロジェクト（フォルダ/ZIP）単位で全ファイルを書き換える。絶対を選ぶときはドメインを入力
   - 対象: HTML（href、src、srcset、poster、action、link、og:image）、CSS（url()、@import）。JS 内の文字列は既定で対象外（オプション）
   - 方式: フォルダ全体を読み込み、ファイルの位置から ../ の数を計算して変換。差分と件数を表示し、確認後に ZIP へ出力。clone の fixRef を土台にできる
@@ -128,7 +131,7 @@
   - 反論: sitemap・スクショは単体ではなく J の一部にする（clone の巡回結果を共有できるのが価値）。フォルダ再編（tools/engines/workers）は、機能が増えて困ってからでよい。処理ロジックを画面から分ける方針は継続（core.ts、diff.ts と同じ）
   - 3つのAIを合わせた優先順: (1) Privacy Scanner (2) J ヘルスチェック (3) T パス形式の一括変換 (4) Data Cleaner (5) Folder Analyzer (6) project-vault
   - 取り入れる指摘: 機能数より、3〜5個を作り込む（大量処理、差分確認、エラー理由の表示、元データを壊さない、再現性、テスト）
-- AB. 公開前セキュリティチェック（未着手・案のみ、動作は未確認）
+- AB. 公開前セキュリティチェック（CLI 実装済み・実機確認済み。bridge と画面は、非エンジニアに使わせる必要が出てから。以下は当初の案）
   - 範囲: 受け身のチェックのみ（通常の GET で分かる設定ミスの検出）。攻撃の試行（SQLインジェクション、総当たり、脆弱性の悪用）は作らない。ハッキング可能かの判定ではなく、公開前に直す点の一覧
   - ヘッダー: CSP、HSTS、X-Frame-Options、X-Content-Type-Options、Referrer-Policy、Permissions-Policy の有無と弱さ。Server / X-Powered-By のバージョン露出
   - Cookie・通信: Secure/HttpOnly/SameSite、証明書の期限、http→https、混在コンテンツ
@@ -163,7 +166,7 @@
   - 検出対象: CSS の @keyframes・animation・transition、IntersectionObserver、GSAP・ScrollTrigger、SVG アニメーション、パララックス、スライダー
   - 入力: (A) コードの貼り付け。ブラウザ内で完結し、Vercel 上でも動く。最初に作る (B) URL を Playwright で開いて解析。手元の bridge/CLI 限定で、Vercel では手順のみ表示
   - 最初の範囲: CSS アニメーション（@keyframes、transition）の検出・抽出・プレビュー。JS 系（GSAP など）は検出して一覧に出すだけにする
-  - 線引き: 他サイトのコード・画像・SVG をそのまま複製して配る道具にしない。出力は動きと値を一般的なパターンとして組み直したものにし、素材は含めない。B 部品一覧と同じく出典URL・取得日を記録する。GSAP などの外部ライブラリはライセンスを確認する
+  - 線引き: 他サイトのコード・画像・SVG をそのまま複製して配る道具にしない。出力は動きと値を一般的なパターンとして組み直したものにし、素材は含めない。出典URL・取得日を記録する。GSAP などの外部ライブラリはライセンスを確認する
   - ポートフォリオとしての見立て（他AIの意見、未検証）: DOM・CSS 解析とコード生成を扱えるので説明材料になる。ただし、機能数より3〜5個を作り込む方針（V、優先一覧）は変えない
   - 優先度は未定。優先一覧には入れていない
 
@@ -172,8 +175,8 @@
 基準: AI が遅い（対象が多い、繰り返し）、不正確（ルールで正解が決まる、実測が要る）、機密（案件のコードを外に出せない）。
 
 - 作る価値が高い: J ヘルスチェック、N 全ページ検査、T パス形式の一括変換、R sitemap、S 画像の一括処理、X Playwright + pixelmatch、M セクション・スクショ、L フォルダ一括変換、変更履歴レポート、メタ情報一覧・計測タグ抜け検出、フォントのサブセット化
-- 条件つき（機械的な部分だけ道具にする）: A Tailwind 変換、K vanilla JS → jQuery、B 部品一覧、C/W 比較ビュー・プレビュー、Y ダミー画像
-- 作らない（AI が向いている）: I JS → TypeScript、Q 写真の3D化、見積もり・引き継ぎメモの文章、JSON-LD の文面
+- 条件つき（機械的な部分だけ道具にする）: K vanilla JS → jQuery、C/W 比較ビュー・プレビュー、Y ダミー画像
+- 作らない（AI が向いている）: A Tailwind 変換、I JS → TypeScript、Q 写真の3D化、見積もり・引き継ぎメモの文章、JSON-LD の文面
 - 別基準（使い勝手・ポートフォリオ）: D、E、F、G、H、O、P、V
 - 確認: T で、30ファイル前後を AI に書き換えさせた結果（抜け・誤りの件数）と、ルールベースの結果を比べ、数字で記録する
 

@@ -17,9 +17,11 @@
 2. cd ~/Alfree/reflow（alias: rf）で git log --oneline -10 と git status --short を確認する
 3. §4 の一番上から着手する
 4. 経緯が不明なら RYOSUKE に聞く。推測で進めない
+5. §4 に着手できる項目が無いとき（保留・必要になってから、だけのとき）は、既存ツールの確認や整理を増やさず、docs/ideas.md の「次に作る」から実装を進める（バグ修正と公開版の不具合は除く）。着手前に ideas.md の「見送り」「作らない」を確認する。1つ作るごとに npm run check を通し、commit し、§3・§4 と ideas.md の状態を更新する
 
 ## 1. 前提
 
+- 目的の一つは、転職の面接で見せるポートフォリオ。公開URLで動かして見せられるブラウザ内ツールを優先する（Playwright を使うものは手元でしか動かない）
 - Vite + React + TypeScript、サーバーレス。公開は Vercel（https://reflow-ashen.vercel.app/）。CI は .github/workflows/ci.yml のみ
 - Node 22 以上が必要（package.json の engines、CI も 22）。CI の actions は checkout・setup-node とも v7（2026-12-08 に Node 20 非推奨警告のため更新）
 - Web UI はブラウザ内で完結。他サイトの取得は CLI（Node）に任せ、dev のときだけ bridge 経由で画面から実行できる。公開版では手順のみ表示
@@ -79,9 +81,10 @@ path-convert の進捗:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] seccheck の bridge と画面（保留）: 非エンジニアに使わせる必要が出てから作る（§5 の方針に従う）。seccheck の実機確認は完了扱い。遅いサーバーでの実際のタイムアウトは、モックのテストのみで未確認のまま（未確認欄に記載）。確認コマンド: npm run seccheck -- <URL> --confirm（同じクライアント先サイトへの実行は最小限にする）
-2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
-3. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
+1. [ ] （最優先）docs/ideas.md の C を実装する: cleanup・merge の差分の採用/却下 + Undo/Redo（V の優先案）。着手前に ideas.md の C と V、既存の src/features/merge/diff.ts を読む
+2. [ ] seccheck の bridge と画面（保留）: 非エンジニアに使わせる必要が出てから作る（§5 の方針に従う）。seccheck の実機確認は完了扱い。遅いサーバーでの実際のタイムアウトは、モックのテストのみで未確認のまま（未確認欄に記載）。確認コマンド: npm run seccheck -- <URL> --confirm（同じクライアント先サイトへの実行は最小限にする）
+3. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
+4. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
 
 ## 5. 落とし穴（主要6つ。全文は docs/pitfalls.md）
 
