@@ -24,13 +24,21 @@ function tool(id: string, labelKey: MessageKey, load: Loader): Tool {
   };
 }
 
+// Node の CLI と bridge が要るツール（clone・check・sitemap）は、手元の npm run dev だけで登録する。
+// DEV が false の build では、この分岐ごと消え、chunk も出力されない。
+const nodeOnly: Tool[] = import.meta.env.DEV
+  ? [
+      tool("clone", "tool.clone", () => import("@/features/clone/CloneTool")),
+      tool("check", "tool.check", () => import("@/features/check/CheckTool")),
+      tool("sitemap", "tool.sitemap", () => import("@/features/sitemap/SitemapTool")),
+    ]
+  : [];
+
 export const TOOLS: Tool[] = [
   tool("privacy", "tool.privacy", () => import("@/features/privacy/PrivacyTool")),
   tool("cleanup", "tool.cleanup", () => import("@/features/cleanup/CleanupTool")),
   tool("resize", "tool.resize", () => import("@/features/resize/ResizeTool")),
   tool("merge", "tool.merge", () => import("@/features/merge/MergeTool")),
-  tool("clone", "tool.clone", () => import("@/features/clone/CloneTool")),
-  tool("check", "tool.check", () => import("@/features/check/CheckTool")),
-  tool("sitemap", "tool.sitemap", () => import("@/features/sitemap/SitemapTool")),
+  ...nodeOnly,
   tool("path-convert", "tool.pathConvert", () => import("@/features/path-convert/PathConvertTool")),
 ];
