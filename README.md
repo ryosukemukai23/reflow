@@ -83,9 +83,7 @@ path-convert の進捗:
 ## 4. 次にやること（上から順）
 
 1. [ ] （最優先）docs/ideas.md の C を実装する: cleanup・merge の差分の採用/却下 + Undo/Redo（V の優先案）。着手前に ideas.md の C と V、既存の src/features/merge/diff.ts を読む
-2. [ ] seccheck の bridge と画面（保留）: 非エンジニアに使わせる必要が出てから作る（§5 の方針に従う）。seccheck の実機確認は完了扱い。遅いサーバーでの実際のタイムアウトは、モックのテストのみで未確認のまま（未確認欄に記載）。確認コマンド: npm run seccheck -- <URL> --confirm（同じクライアント先サイトへの実行は最小限にする）
-3. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
-4. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
+2. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
 
 ## 5. 落とし穴（主要6つ。全文は docs/pitfalls.md）
 
