@@ -68,15 +68,6 @@ function parseReport(text: string): Report | null {
   }
 }
 
-function download(name: string, body: string) {
-  const url = URL.createObjectURL(new Blob([body], { type: "application/xml" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 function UrlList({ items }: { items: string[] }) {
   return (
     <div className="list">
@@ -170,7 +161,7 @@ export default function SitemapTool() {
   }
 
   const num = (k: "pages" | "delay") => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setOpts({ ...opts, [k]: Number(e.target.value) });
+    setOpts({ ...opts, [k]: e.target.value === "" ? 0 : Number(e.target.value) });
 
   const c = report?.compare ?? null;
 
@@ -254,8 +245,8 @@ export default function SitemapTool() {
             </b>
           </p>
           <div className="stats">
-            <Stat value={report.included.length} label={t("sitemap.included", { n: "" }).trim()} />
-            <Stat value={report.excluded.length} label={t("sitemap.excluded", { n: "" }).trim()} />
+            <Stat value={report.included.length} label={t("sitemap.statIncluded")} />
+            <Stat value={report.excluded.length} label={t("sitemap.statExcluded")} />
           </div>
           {report.remaining > 0 && (
             <p className="sub">{t("sitemap.remaining", { n: report.remaining })}</p>
@@ -263,11 +254,6 @@ export default function SitemapTool() {
 
           <h2>{t("sitemap.xmlTitle")}</h2>
           <CodeBlock text={report.xml} filename="sitemap.xml" />
-          <div className="row" style={{ margin: "8px 0" }}>
-            <Button onClick={() => download("sitemap.xml", report.xml)}>
-              {t("sitemap.xmlTitle")} (download)
-            </Button>
-          </div>
           <p className="sub">{t("sitemap.robotsTitle")}</p>
           <CodeBlock text={report.robotsLine} filename="robots-line.txt" />
 
