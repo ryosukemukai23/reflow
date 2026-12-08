@@ -106,7 +106,7 @@ clone の仕様:
 - 公開URL（https://reflow-ashen.vercel.app/）は2026-12-08に目視確認済み（RYOSUKE）: 日英の切り替え、全ツールの英語表示（Privacy Scanner、CSS Cleanup、Image Resize、Code Diff、Site Clone、Pre-launch Check）、Privacy Scanner の伏せ字とチェックボックス、#check で実行ボタンが出ず案内と手順だけが表示されること（日英）。
 - sitemap CLI（740c1d2、75c7d30）は2026-12-08に実機確認済み。意図的に引っかかるHTML（localhost の6リンク）で、載せる2件（/ と a.html）、除外4件（クエリ付き、noindex、canonical が別URL、404）、別ホストのリンク1件、# 付きリンクを同じページとして扱うことを確認。test.medibody.info（5ページ）は全ページ noindex で「載せた0」になり、--base で robots-line.txt が本番ドメインになることを確認。npm run check 通過（10ファイル・71件）。bridge と画面は未着手。
 - sitemap の既存 sitemap との比較（3317948）は2026-12-08に実機確認済み。localhost の fixture（robots.txt、sitemap index と子、リンクされていないページ、リダイレクトするフォルダ、別ホストの URL）で、--pages 10 では読んだ sitemap 2ファイル・URL 7件、一致3件、既存にあるが除外された3件（noindex、404、リダイレクト元）、追加候補1件（/sub/）、リンクされていない2件、別ホスト1件が出ることを確認。--pages 3 では「未確認（--pages の上限）」が3件出て、上限で止まる案内も出ることを確認（比較の5種類すべて確認）。npm run check 通過（10ファイル・74件）。未確認: --base を付けた比較、.gz の sitemap、実サイトでの比較。
-- sitemap の bridge と画面（f27d49c、978499e、157c0d7、fb36f9a、0b6a151）は2026-12-08に目視確認済み（RYOSUKE）: 日英の切り替えで結果が残りラベルだけ変わる。本番サイト（https://medibody.info/、3ページ）で既存 sitemap が見つかり、1ファイル・10URL・一致2件、追加候補1件（/hypoxic/）、上限による未確認8件が出る。test.medibody.info（3ページ、出力ドメイン指定）は noindex 3件で「載せる0」、robots.txt に足す1行が本番ドメインになる。npm run check 通過（11ファイル・78件）。未確認: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap、比較の見出しの見た目（h3 が大きい）。
+- sitemap の bridge と画面（f27d49c、978499e、157c0d7、fb36f9a、0b6a151）は2026-12-08に目視確認済み（RYOSUKE）: 日英の切り替えで結果が残りラベルだけ変わる。本番サイト（https://medibody.info/、3ページ）で既存 sitemap が見つかり、1ファイル・10URL・一致2件、追加候補1件（/hypoxic/）、上限による未確認8件が出る。test.medibody.info（3ページ、出力ドメイン指定）は noindex 3件で「載せる0」、robots.txt に足す1行が本番ドメインになる。npm run check 通過（11ファイル・78件）。未確認: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap。出力ドメイン欄の説明（パスは使われない）、比較の見出し、0件の「なし」表示は仕上げ済みで、目視確認済み（RYOSUKE）。
 - CI は .github/workflows/ci.yml だけ（deploy なし。公開は Vercel）。539ccdb の実行は成功。Node.js 20 の非推奨警告のみ残っている。
 - check の未確認: 接続エラーの再試行（1回再試行し、それでも接続できなければ warn）は、npm run check の通過のみで、実際の切断での動作は未確認。初回の実行では、profile/ と golf/ で ECONNRESET が起きたが、2回目は再現しなかった（原因は未確認）。リンク切れが 404 で出るケース、本番サイトでの誤検出の有無も未確認。
 - rfix CLI の実機テストは未確認。
@@ -114,7 +114,7 @@ clone の仕様:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] sitemap（R）の続き: 出力ドメイン欄にパスを入れても使われない点の扱い（文言か検査）、比較の見出しの見た目、0件の見出しの扱い。--render（JavaScript 描画のサイト）は必要になってから。AB セキュリティチェックは別に着手する。
+1. [ ] sitemap（R）の続き: --render（JavaScript 描画のサイト）は必要になってから。AB セキュリティチェックは別に着手する。
 2. [ ] clone の改善: srcset、インライン style の url()。
 3. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
 4. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
@@ -127,7 +127,7 @@ clone の仕様:
 - Playwright / Puppeteer はブラウザ内で動かない。CLI 側に置く。
 - 検査関数は inspect.page.js に1か所だけ定義し、iframe と Playwright が同じソースを評価する（import 禁止の自己完結関数）。
 - Web UI の iframe 検証は sandbox でスクリプトを実行しない。外部CSS・JSは読み込まれない。
-- cli/bridge.ts は任意コマンド実行の口にしない。許可は clone の実行、clone-out/<英数字> の ZIP 取得、check の実行、sitemap の実行だけ（ZIP の名前は /^\w[\w-]{0,39}$/ で検査し、.. や / は通さない）。引数は検証して spawn の配列で渡す（shell 不使用）。clone の保存先は clone-out/<英数字> に固定。check に画面から渡せる引数は url、pages（1〜20）、delay（3〜600秒）、links（0〜100）の4つだけで、widths と --test-host は渡せない（既定値）。sitemap に渡せる引数は url、pages（1〜200）、delay（3〜600秒）、base（http(s)）、compare の5つだけで、--out は渡せない（sitemap-out/ に固定）。実行の排他（running）は clone と check で共有する。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
+- cli/bridge.ts は任意コマンド実行の口にしない。許可は clone の実行、clone-out/<英数字> の ZIP 取得、check の実行、sitemap の実行だけ（ZIP の名前は /^\w[\w-]{0,39}$/ で検査し、.. や / は通さない）。引数は検証して spawn の配列で渡す（shell 不使用）。clone の保存先は clone-out/<英数字> に固定。check に画面から渡せる引数は url、pages（1〜20）、delay（3〜600秒）、links（0〜100）の4つだけで、widths と --test-host は渡せない（既定値）。sitemap に渡せる引数は url、pages（1〜200）、delay（3〜600秒）、base（http(s)）、compare の5つだけで、--out は渡せない（sitemap-out/ に固定）。実行の排他（running）は clone、check、sitemap で共有する。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
 - bridge は dev サーバー専用（apply: serve）。ビルド後・公開版（Vercel）には含まれない。公開版では実行ボタンが出ず、コマンドと手順だけが表示される。
 - Vite が clone-out/ を監視すると、保存のたびにページがリロードされる。vite.config.ts の server.watch.ignored（clone-out・sitemap-out・rfix-out）を外さない。CLI の出力先を新しく作ったら、ここと .gitignore に足す。
 - clone-out/ は ESLint の対象外にする（package.json の lint に --ignore-pattern 'clone-out/**'）。保存したサイトの minify 済み JS で数千件のエラーが出て npm run check が落ちた。
