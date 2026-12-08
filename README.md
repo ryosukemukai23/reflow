@@ -21,7 +21,7 @@
 
 ## 1. 前提
 
-- 目的の一つは、転職の面接で見せるポートフォリオ。公開URLで動かして見せられるブラウザ内ツールを優先する（Playwright を使うものは手元でしか動かない）
+- 目的の一つは、転職の面接で見せるポートフォリオ。公開URLで動かして見せられるブラウザ内ツールを優先する。Web で実行できないもの（Playwright・CLI・bridge が必須）は、新規に作らない
 - Vite + React + TypeScript、サーバーレス。公開は Vercel（https://reflow-ashen.vercel.app/）。CI は .github/workflows/ci.yml のみ
 - Node 22 以上が必要（package.json の engines、CI も 22）。CI の actions は checkout・setup-node とも v7（2026-12-08 に Node 20 非推奨警告のため更新）
 - Web UI はブラウザ内で完結。他サイトの取得は CLI（Node）に任せ、dev のときだけ bridge 経由で画面から実行できる。公開版では手順のみ表示
