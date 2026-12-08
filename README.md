@@ -69,7 +69,8 @@ path-convert の進捗:
 
 path-convert の未完了作業:
 
-- missingTarget 警告・解凍後サイズ上限の画面での動作確認（存在しない画像を参照する ZIP、トップフォルダ付き ZIP）
+- missingTarget 警告と解凍後サイズ上限（300MB）は画面で確認済み（2026-12-08。警告は参照先が無い分だけ出て、330MBの ZIP は extractedTooLarge で止まり画面は固まらない）
+- トップフォルダ付き ZIP（site/index.html の形）で、ルート相対・絶対URLのパスに site/ が入る。ZIP の一番上をルートとみなす今の作りでよいか、トップフォルダをルートとして扱うか未決
 
 未確認:
 
