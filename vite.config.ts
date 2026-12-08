@@ -10,5 +10,5 @@ export default defineConfig({
   server: {
     watch: { ignored: ["**/clone-out/**", "**/sitemap-out/**", "**/rfix-out/**"] },
   },
-  test: { environment: "node", include: ["src/**/*.test.ts"] },
+  test: { environment: "node", include: ["src/**/*.test.{ts,tsx}"] },
 });
