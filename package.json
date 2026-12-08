@@ -21,7 +21,8 @@
     "rfix": "tsx cli/rfix.ts",
     "clone": "tsx cli/clone.ts",
     "sitecheck": "tsx cli/check.ts",
-    "sitemap": "tsx cli/sitemap.ts"
+    "sitemap": "tsx cli/sitemap.ts",
+    "seccheck": "tsx cli/seccheck.ts"
   },
   "dependencies": {
     "jszip": "^3.10.1",

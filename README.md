@@ -33,6 +33,7 @@
 - npm run sitecheck -- <URL> [--pages 5] [--delay 5] [--links 30] [--json]
 - npm run sitemap -- <URL> [--pages 50] [--delay 3] [--base https://本番/] [--no-compare] [--json]（ページ数1〜200）
 - npm run rfix -- <file.html または URL> --json
+- npm run seccheck -- <URL> --confirm [--json]
 - 初回は npx playwright install chromium
 
 ## 3. 現状（2026-12-08）
@@ -44,6 +45,7 @@
 - clone: CLI と画面（ZIP 保存まで）確認済み。未対応は srcset とインライン style の url()
 - check: 公開前チェック。CLI・bridge・画面とも確認済み
 - sitemap: CLI・既存 sitemap との比較・bridge・画面とも確認済み
+- seccheck: 公開前セキュリティチェック CLI（画面は無い）。example.com で実サイトの動作を確認済み（2026-12-08、WARN 5・INFO 1）。詳細は末尾の「seccheck CLI」
 - responsive-fix: 画面は削除。CLI の rfix は残す（実機テスト未確認）
 - clone / check / sitemap: 公開版（bridge なし）の説明を、理由・手順1〜3・npm run dev のかんたんな方法に書き換え（公開版相当 npm run build && npx vite preview で ja の見た目を確認済み。英語表示は未確認）
 - path-convert: T パス形式の一括変換を実装中。ブラウザ内でのHTML参照変換を想定
@@ -74,11 +76,12 @@ path-convert の未完了作業:
 - path-convert: 統合処理・画面動作は未確認
 - sitemap: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap
 - check: 実際の切断での再試行、本番サイトでの誤検出
+- seccheck: IPv6 で接続するサイト、リダイレクトするサイト、robots.txt で禁止されたサイト、遅いサーバーでのタイムアウトは実機で未確認
 - npm audit 6件は開発ツールのみ（--omit=dev は0件）。vitest・vite の更新は見送り中
 
 ## 4. 次にやること（上から順）
 
-1. [ ] AB 公開前セキュリティチェックの設計・検討
+1. [ ] seccheck の実機確認を広げる（自分の案件サイトで、リダイレクト・robots.txt の禁止・IPv6 のサイト）。結果を見て、bridge と画面を作るか決める（§5 の方針に従う）
 2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
 3. [ ] clone の改善: srcset、インライン style の url()
 4. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
@@ -92,3 +95,62 @@ path-convert の未完了作業:
 - page.evaluate に関数を渡すと __name エラーになる。評価コードは文字列で渡す
 - vite.config.ts の server.watch.ignored（clone-out・sitemap-out・rfix-out）を外さない。出力先を増やしたらここと .gitignore に足す
 - npm run dev を --host で外部に公開しない
+
+## seccheck CLI
+
+Webサイトの基本的なセキュリティ設定と、公開されている可能性のある機密ファイルを、通常の GET だけで調べる CLI。攻撃の試行はしない。脆弱性診断を代替するものではない。
+
+### 実行方法
+
+- npm run seccheck -- https://example.com/ --confirm
+- npm run seccheck -- https://example.com/ --confirm --json
+- npm run seccheck -- --help
+- --confirm は通信を始めることの確認で、検査対象へのアクセス許可を意味しない
+
+### 検査内容
+
+- レスポンスヘッダー: Content-Security-Policy、Strict-Transport-Security（HTTPS のみ）、X-Content-Type-Options、Referrer-Policy、Permissions-Policy、X-Frame-Options または CSP の frame-ancestors
+- HTML: target="_blank" の noopener 抜け、外部スクリプトの SRI 抜け、console.log の残り、テスト用URLの残り
+- 機密ファイルの露出: /.git/HEAD、/.env、/wp-config.php.bak、/debug.log、/phpinfo.php（本文の特徴で判定し、内容は出力しない）
+- robots.txt で禁止されていて検査しなかったページ・パスは robots-skipped（INFO）として出す
+
+### 通信上の安全対策（src/features/seccheck/request.ts）
+
+- HTTP / HTTPS 以外、URL 内のユーザー名・パスワードを拒否
+- DNS の結果にプライベート・予約済みIPが1つでもあれば拒否。IPv4 は予約範囲を拒否。IPv6 は 2000::/3 だけを許可し、その中の予約範囲（2001::/23、2001:db8::/32、2002::/16、3fff::/20）を拒否
+- 接続先は DNS で検証したアドレスに固定する（pinnedLookup）。Node 22 は接続時に lookup を { all: true } で呼ぶので、配列でも返す。2026-12-08 に修正（それまでは全サイトで Invalid IP address: undefined になっていた。通信をモックしたテストでは見つからず、request-lookup.test.ts に実際に接続するテストを足した）
+- 別オリジンへのリダイレクトを拒否。リダイレクトは既定3回まで
+- DNS 解決からレスポンス完了までを1つの期限（既定10秒）で打ち切る。レスポンスは既定1MBまで
+- 通信オプション（timeoutMs、maxBytes、maxRedirects）は整数と範囲を検査する
+
+### robots.txt（src/features/seccheck/robots.ts）
+
+- User-agent: * のルールを使う。* のグループが複数あればまとめる
+- RFC 9309 に合わせ、一致したルールのうち最も長いパターンを採用し、同じ長さなら Allow を優先する。* と末尾の $ に対応し、パス＋クエリで判定する
+- 2xx はルールを適用、4xx は許可扱い、5xx・3xx・通信エラーは検査を中止する（終了コード2）
+- check と sitemap が使う cli/robots.ts は別の実装で、今回の変更は入っていない
+
+### 出力
+
+- 結果の URL（対象URL、各指摘の URL、URL 形式の detail）から、クエリ・フラグメント・ユーザー名・パスワードを除く（maskUrl、sanitizeFindings）
+- target="_blank" の指摘は、生のタグではなくリンク先 URL（クエリなし）だけを出す
+
+### 終了コード
+
+| コード | 意味 |
+| --- | --- |
+| 0 | ERROR の検出なし |
+| 1 | ERROR の検出あり |
+| 2 | 引数・通信・robots.txt の取得などの実行エラー |
+
+### 確認状況（2026-12-08）
+
+- example.com で実行し、ヘッダーの指摘（WARN 5・INFO 1）が出ることを確認
+- localhost（プライベートIP）は robots.txt の取得の段階で拒否され、終了コード2で止まることを確認
+- 未確認: IPv6 で接続するサイト、リダイレクトするサイト、robots.txt で禁止されたサイト、遅いサーバーでのタイムアウト
+
+### 注意事項
+
+- 自分が管理するサイト、または許可を得たサイトにだけ使う
+- robots.txt はアクセス制御の仕組みではない
+- 「検出なし」は安全の保証ではない
