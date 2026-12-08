@@ -59,14 +59,15 @@ path-convert の進捗:
 - scanRefs() と convertRef() の単体テストを追加
 - convert-file.ts: convertHtmlFile() で scanHtml → scanRefs → convertRef → applyEdits を接続。変更履歴・警告（baseTag・conditionalComment）・件数を返す。統合テスト10件を追加
 - convert-css.ts: convertCssFile()。convert-zip.ts: convertZip()（JSZip で読み、HTML と CSS を変換、それ以外は元のまま。invalidZip・emptyZip・tooManyEntries・zipTooLarge、unsafeEntryPath・nonUtf8・tooLargeText の警告）。テスト9件を追加
-- TypeScript・ESLint・Vitest 全28ファイル、370テスト成功
+- 画面（PathConvertTool）接続済み、tools.ts・辞書・usage に登録済み。出力3形式（相対・ルート相対・絶対）× index 形式2種（ファイル・ディレクトリ）を画面で確認。canonical・og:image の絶対URL化、クエリ・ハッシュの保持、外部URLが変わらないこと、ダウンロードZIPの中身（相対＋ディレクトリ形式）を確認済み
+- convert-canonical.test.ts: canonical が3形式×2 index 形式で同じ結果になる回帰テスト6件
+- TypeScript・ESLint・Vitest 全29ファイル、376テスト成功
 - git diff --check 成功
 
 path-convert の未完了作業:
 
 - missingTarget 警告（resolveTarget の戻り値の形式を確認してから）
 - ZIP爆弾対策（解凍後サイズの上限。現状は入力100MBの上限のみ）
-- 画面との接続・動作確認
 
 未確認:
 
@@ -77,12 +78,11 @@ path-convert の未完了作業:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] path-convert の画面接続と動作確認。relative / rootRelative / absolute の各形式、canonical、og:image、クエリ・ハッシュ、変換できない参照を確認する
-2. [ ] AB 公開前セキュリティチェックの設計・検討
-3. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
-4. [ ] clone の改善: srcset、インライン style の url()
-5. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
-6. [ ] GitHub Actions の Node.js 20 非推奨警告への対応
+1. [ ] AB 公開前セキュリティチェックの設計・検討
+2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
+3. [ ] clone の改善: srcset、インライン style の url()
+4. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
+5. [ ] GitHub Actions の Node.js 20 非推奨警告への対応
 
 ## 5. 落とし穴（主要6つ。全文は docs/pitfalls.md）
 
