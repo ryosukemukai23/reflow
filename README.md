@@ -89,7 +89,7 @@ clone の仕様:
 
 ## 3. 現状
 
-- 2026-12-08: Privacy Scanner（src/features/privacy）を追加。検出と伏せ字・復元のロジックはテスト15件で確認済み。画面は目視確認済み（RYOSUKE、2026-12-08）。
+- 2026-12-08: Privacy Scanner（src/features/privacy）を追加。検出と伏せ字・復元のロジックはテスト15件で確認済み。画面は目視確認済み（RYOSUKE、2026-12-08）。検出結果のチェックボックスが1行を占めて文字が次の行に回る崩れを、input に width: auto を付けて修正（eeb8c07、目視確認済み）。
 - 2026-12-08: 日英切り替え（src/i18n）を全5ツール・メニュー名・使い方・共通UI（CodeBlock）・clone の入力エラー・resize のログに対応。npm run check 通過（8ファイル・47件）。英語表示は目視確認済み（RYOSUKE、2026-12-08）。英訳は Claude の訳なので、不自然なら src/i18n/dict/*.ts と usage.ts を直接直してよい。
 - 2026-12-08: Responsive Fix の画面を削除（RYOSUKE 判断）。CLI の rfix と features/responsive-fix のロジックは残してある。
 - 各ツールの上に「使い方」を表示（Usage.tsx、tools.ts）。
@@ -98,7 +98,7 @@ clone の仕様:
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
 - 画面の目視確認は、clone の動作と、cleanup・resize・merge の使い方の表示のみ。Privacy Scanner の日本語表示は確認済み（2026-12-08）。全ツールの英語表示も確認済み（2026-12-08）。cleanup・resize・merge の機能本体は未確認。
 - check CLI は2026-12-08に実機確認済み。意図的に引っかかるHTML（noindex、テストURL2件、900px要素）で、noindex・test-url・横スクロール（375/768で検出、1280で非検出）が出ることを確認。example.com は指摘0件。test.medibody.info では noindex（X-Robots-Tag）が3ページで出た。
-- check のメタ情報・alt 抜け（156a535、使い方の日英は c36105a）: npm run check 通過（9ファイル・60件）。意図的に引っかかるHTML（2ページ、title・description が同一、og:* なし、alt なし1枚と alt="" 1枚）で、og:title・og:description・og:image の欠落、title・description の重複（各2ページ）、alt 抜け各1件（alt="" は数えない）が出ることを CLI で確認。test.medibody.info（3ページ）では og:image の欠落だけが3ページで出た。ソースに og:image が本当に無いか（誤検出でないか）は未確認。画面での表示（警告への表示、English 切り替え）も未確認。
+- check のメタ情報・alt 抜け（156a535、使い方の日英は c36105a）: npm run check 通過（9ファイル・60件）。意図的に引っかかるHTML（2ページ、title・description が同一、og:* なし、alt なし1枚と alt="" 1枚）で、og:title・og:description・og:image の欠落、title・description の重複（各2ページ）、alt 抜け各1件（alt="" は数えない）が出ることを CLI で確認。test.medibody.info（3ページ）では og:image の欠落だけが3ページで出た。ソースにも og:image は無い（curl で確認。og: は type・site_name・locale・title・description の5つだけ）ので、指摘は正しい。画面も目視確認済み（RYOSUKE、2026-12-08）: test.medibody.info（5ページ）で noindex 5件と /record/ の 404 が「重大」、og:image の欠落5件が「警告」に出て、日英を切り替えても結果が残りラベルだけ変わる。
 - check の画面は2026-12-08に目視確認済み（RYOSUKE）。example.com は「指摘なし」。test.medibody.info（5ページ・リンク5件）は noindex 5件と、/record/ の 404（リンク切れ）1件が「重大」に出た。English に切り替えても結果が残り、ラベルだけ切り替わる。ftp://x で赤字のエラーが出て、同意があっても実行ボタンは押せない。同意を外すと押せない。
 - CI は .github/workflows/ci.yml だけ（deploy なし。公開は Vercel）。539ccdb の実行は成功。Node.js 20 の非推奨警告のみ残っている。
 - check の未確認: 接続エラーの再試行（1回再試行し、それでも接続できなければ warn）は、npm run check の通過のみで、実際の切断での動作は未確認。初回の実行では、profile/ と golf/ で ECONNRESET が起きたが、2回目は再現しなかった（原因は未確認）。リンク切れが 404 で出るケース、本番サイトでの誤検出の有無も未確認。
@@ -107,8 +107,8 @@ clone の仕様:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] 公開URL（https://reflow-ashen.vercel.app/）で、English ボタン・Privacy Scanner・5ツールの英語表示を確認する。あわせて、公開前チェック（#check）の画面が出ること、実行ボタンが出ず手順だけが表示されることを確認する（push 後。公開URLでの確認は未記録）。
-2. [ ] J の続き: (1) メタ情報・alt 抜けの画面確認（npm run dev の #check で test.medibody.info を流し、og:image の「メタ情報が無い」が警告に出て、English で Missing meta tag に変わり結果が残るか）と、test.medibody.info のソースに og:image が無いことの確認 (2) sitemap（R）。AB セキュリティチェックは別に着手する。check で /record/ の 404 が出た件（test.medibody.info。未公開ページか、直す対象か）は RYOSUKE の判断待ち。
+1. [ ] 公開URL（https://reflow-ashen.vercel.app/）の残りの確認: 日本語に切り替えたときの公開前チェックの案内文、cleanup・resize・merge の英語表示。English ボタン、Privacy Scanner の伏せ字、#check の画面（実行ボタンが出ず手順だけが表示される、使い方4番の英語）は2026-12-08に確認済み（RYOSUKE）。
+2. [ ] J の続き: sitemap（R）。AB セキュリティチェックは別に着手する。check で /record/ の 404 が出た件（test.medibody.info。未公開ページか、直す対象か）は RYOSUKE の判断待ち。
 3. [ ] clone の改善: srcset、インライン style の url()。
 4. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
 5. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
@@ -302,7 +302,7 @@ clone の仕様:
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
-| 2026-12-08 | Claude | check に bridge（cmd=check）と画面（CheckTool.tsx、日英）を追加。メタ情報（title・description・OGP の欠落、ページ間の重複）と alt 抜けの検出を追加（metaFindings、duplicateMeta、META_SRC）。GitHub Pages のデプロイを外し CI だけにした（ci.yml） | npm run check 通過（9ファイル・60件）。CI は 539ccdb で成功。check の画面（従来の項目）は目視確認済み。メタ情報の画面表示と og:image のソース確認は未確認。公開URLでの確認も未記録。次は §4 の1番 |
+| 2026-12-08 | Claude | check に bridge（cmd=check）と画面（CheckTool.tsx、日英）を追加。メタ情報（title・description・OGP の欠落、ページ間の重複）と alt 抜けの検出を追加（metaFindings、duplicateMeta、META_SRC）。GitHub Pages のデプロイを外し CI だけにした（ci.yml） | npm run check 通過（9ファイル・60件）。CI は 539ccdb で成功。check の画面（従来の項目）は目視確認済み。メタ情報の画面表示と og:image のソース確認は済み（RYOSUKE）。公開URLは日本語の案内文と cleanup・resize・merge の英語表示が未確認。Privacy Scanner のチェックボックスの崩れを修正（eeb8c07）。次は §4 の1番 |
 | 2026-12-08 | Claude | J ヘルスチェックの最初の範囲を CLI で実装（cli/check.ts、cli/robots.ts、src/features/check/rules.ts とテスト10件）。評価コードを文字列で渡して __name エラーを回避。接続エラーは1回再試行し、確定しない失敗は warn にした | npm run check 通過（9ファイル・57件）。意図的に引っかかるHTMLで実機確認済み。再試行の実効性は未確認。bridge と画面は未着手。次は §4 の2番 |
 | 2026-12-08 | Claude | cleanup・resize・merge・clone、共通UI、メニュー名、使い方を日英対応にした（src/i18n/dict/ に分割、usage.ts に統一して src/app/usage.ts を削除）。formatSize に locale を渡す。validateClone はエラーキーを返し、resize の例外はコードにした | npm run check 通過（8ファイル・47件）。英語表示は目視確認済み（RYOSUKE）。push 済み。公開URLでの確認は未記録。次は §4 の1番 |
 | 2026-12-08 | Claude | Privacy Scanner（検出・伏せ字・復元、日英）と src/i18n を追加。Responsive Fix の画面と、画面専用だった sample.ts・scan.ts を削除（CLI の rfix は残す）。優先一覧の1番に着手 | Privacy Scanner の画面は目視確認済み（RYOSUKE）。push 済み（90c3785）。公開URLでの確認は未記録 |
