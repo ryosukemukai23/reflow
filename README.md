@@ -53,6 +53,7 @@
 - CLI: npx playwright install chromium のあと npm run rfix -- <file.html または URL> --json
 - CLI の終了コード: 0 問題なし、1 問題が残った、2 実行エラー。出力は rfix-out/fix.css と rfix-out/report.json。
 - clone: npm run clone -- <URL> [--out clone-out] [--pages 1] [--delay 5]。robots.txt で禁止されたURLは実行しない。ページ数は1〜20、間隔は3秒以上。初回は npx playwright install chromium
+- sitemap: npm run sitemap -- <URL> [--pages 50] [--delay 3] [--base https://本番ドメイン/] [--out sitemap-out] [--json]。ページ数は1〜200、間隔は3秒以上。除外の条件は §2 の cli/sitemap.ts
 
 ## 2. 構成
 
@@ -66,7 +67,8 @@
 - cli/rfix.ts: 検査 CLI。検出・修正ロジックは features/responsive-fix と共有
 - cli/clone.ts: URL保存 CLI（Playwright）
 - cli/check.ts: 公開前チェック CLI（npm run sitecheck -- <URL> [--pages 5] [--delay 5] [--links 30] [--widths 375,768,1280] [--test-host a,b] [--json]）。判定ロジックは src/features/check/rules.ts（純粋関数 + rules.test.ts）。メタ情報は metaFindings（1ページ分の欠落と alt 抜け）と duplicateMeta（巡回後に全ページで title・description の重複を判定）。ページからの取得は評価コードを文字列（META_SRC）で渡す。指摘は日本語の文ではなくコード（FindingCode）で持つ。終了コードは error があれば1、なければ0、実行エラーは2
-- cli/robots.ts: robots.txt の判定（check.ts 用）。clone.ts には同じ処理が残っていて、まだ共通化していない
+- cli/sitemap.ts: sitemap.xml 作成 CLI。開始URLと同じホストのリンクをたどり、200 で返る HTML だけを載せる。除外は robots.txt で禁止、別ホスト（www の有無も別扱い）、クエリ付き、管理画面などのパス（/wp-admin/、/wp-login.php、/wp-json/、/xmlrpc.php、/feed/）、HTML 以外、4xx・5xx・接続エラー、別ホストへのリダイレクト、noindex（X-Robots-Tag と meta robots）、canonical が別URL（canonical の先は候補に足す）。同じホストへのリダイレクトは行き先で判定し、# 以降は捨てる。noindex のページのリンクもたどる。--base で出力時のドメインを置き換える（テスト環境を巡回して本番の sitemap を作るため）。Playwright を使わず fetch（通常の GET）で HTML を取る（速さのため。JavaScript でリンクを描画するサイトは拾えない。必要になったら --render を足す）。判定は src/features/sitemap/rules.ts（純粋関数 + rules.test.ts）。noindex と canonical の読み取りは check の hasNoindex を流用せず sitemap 側に持つ（check は描画後の DOM、sitemap は生の HTML を見るため）。出力は sitemap-out/<ホスト>/ に sitemap.xml（loc のみ。lastmod・priority・changefreq は出さない）、report.json（載せたURL、除外したURLと理由、別ホストのリンク数、未巡回数）、robots-line.txt。終了コードは成功0、実行エラー2
+- cli/robots.ts: robots.txt の判定（check.ts と sitemap.ts 用）。clone.ts には同じ処理が残っていて、まだ共通化していない
 - cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping、/__reflow/run（clone と check の実行。check は --json で出力）、GET /__reflow/zip?name=<保存名>（clone-out/<保存名>/ を ZIP で返す）を足す。Web 画面から clone をローカル実行し、結果を ZIP で受け取る
 
 ツール一覧:
@@ -95,12 +97,13 @@ clone の仕様:
 - 各ツールの上に「使い方」を表示（Usage.tsx、tools.ts）。
 - clone: CLI で example.com と https://test.medibody.info/（9ページ・219アセット）を取得して確認済み。画面の「ローカルで実行」から1ページ・9ページの実行と [exit 0] まで確認済み。保存した9ページ同士のリンク（page_N.html）と、未保存ページの絶対URL化は、ブラウザで動作確認済み（RYOSUKE の目視）。
 - clone の未対応: srcset、インライン style の url()。元のJSが残るサイトは、開いたときに表示が崩れることがある。画面からの ZIP ダウンロードは実装済みで、保存と中身を目視確認済み（RYOSUKE）。ZIP の上限は約300MB。
-- vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
+- vite.config.ts の server.watch.ignored で clone-out/・sitemap-out/・rfix-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。この設定はいつからか vite.config.ts から無くなっていて、2026-12-08 に戻した（ce3f9f1）。dev 中に clone を実行しても画面の入力が残ることを確認済み（RYOSUKE）。lint も clone-out/ を対象外にしている。
 - 画面の目視確認は、clone の動作と、cleanup・resize・merge の使い方の表示のみ。Privacy Scanner の日本語表示は確認済み（2026-12-08）。全ツールの英語表示も確認済み（2026-12-08）。cleanup・resize・merge の機能本体は未確認。
 - check CLI は2026-12-08に実機確認済み。意図的に引っかかるHTML（noindex、テストURL2件、900px要素）で、noindex・test-url・横スクロール（375/768で検出、1280で非検出）が出ることを確認。example.com は指摘0件。test.medibody.info では noindex（X-Robots-Tag）が3ページで出た。
 - check のメタ情報・alt 抜け（156a535、使い方の日英は c36105a）: npm run check 通過（9ファイル・60件）。意図的に引っかかるHTML（2ページ、title・description が同一、og:* なし、alt なし1枚と alt="" 1枚）で、og:title・og:description・og:image の欠落、title・description の重複（各2ページ）、alt 抜け各1件（alt="" は数えない）が出ることを CLI で確認。test.medibody.info（3ページ）では og:image の欠落だけが3ページで出た。ソースにも og:image は無い（curl で確認。og: は type・site_name・locale・title・description の5つだけ）ので、指摘は正しい。画面も目視確認済み（RYOSUKE、2026-12-08）: test.medibody.info（5ページ）で noindex 5件と /record/ の 404 が「重大」、og:image の欠落5件が「警告」に出て、日英を切り替えても結果が残りラベルだけ変わる。
 - check の画面は2026-12-08に目視確認済み（RYOSUKE）。example.com は「指摘なし」。test.medibody.info（5ページ・リンク5件）は noindex 5件と、/record/ の 404（リンク切れ）1件が「重大」に出た。English に切り替えても結果が残り、ラベルだけ切り替わる。ftp://x で赤字のエラーが出て、同意があっても実行ボタンは押せない。同意を外すと押せない。
 - 公開URL（https://reflow-ashen.vercel.app/）は2026-12-08に目視確認済み（RYOSUKE）: 日英の切り替え、全ツールの英語表示（Privacy Scanner、CSS Cleanup、Image Resize、Code Diff、Site Clone、Pre-launch Check）、Privacy Scanner の伏せ字とチェックボックス、#check で実行ボタンが出ず案内と手順だけが表示されること（日英）。
+- sitemap CLI（740c1d2、75c7d30）は2026-12-08に実機確認済み。意図的に引っかかるHTML（localhost の6リンク）で、載せる2件（/ と a.html）、除外4件（クエリ付き、noindex、canonical が別URL、404）、別ホストのリンク1件、# 付きリンクを同じページとして扱うことを確認。test.medibody.info（5ページ）は全ページ noindex で「載せた0」になり、--base で robots-line.txt が本番ドメインになることを確認。npm run check 通過（10ファイル・71件）。bridge と画面は未着手。
 - CI は .github/workflows/ci.yml だけ（deploy なし。公開は Vercel）。539ccdb の実行は成功。Node.js 20 の非推奨警告のみ残っている。
 - check の未確認: 接続エラーの再試行（1回再試行し、それでも接続できなければ warn）は、npm run check の通過のみで、実際の切断での動作は未確認。初回の実行では、profile/ と golf/ で ECONNRESET が起きたが、2回目は再現しなかった（原因は未確認）。リンク切れが 404 で出るケース、本番サイトでの誤検出の有無も未確認。
 - rfix CLI の実機テストは未確認。
@@ -108,7 +111,7 @@ clone の仕様:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] J の続き: sitemap（R）。AB セキュリティチェックは別に着手する。
+1. [ ] sitemap（R）の続き: (1) 既存の sitemap.xml（robots.txt の Sitemap 行、/sitemap.xml、/wp-sitemap.xml）との比較（既存にあるが除外されたURL、既存に無いが見つかったURL） (2) bridge に cmd=sitemap を足し、画面（日英）を作る（§5 の方針に従う）。AB セキュリティチェックは別に着手する。
 2. [ ] clone の改善: srcset、インライン style の url()。
 3. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
 4. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
@@ -123,7 +126,7 @@ clone の仕様:
 - Web UI の iframe 検証は sandbox でスクリプトを実行しない。外部CSS・JSは読み込まれない。
 - cli/bridge.ts は任意コマンド実行の口にしない。許可は clone の実行、clone-out/<英数字> の ZIP 取得、check の実行だけ（ZIP の名前は /^\w[\w-]{0,39}$/ で検査し、.. や / は通さない）。引数は検証して spawn の配列で渡す（shell 不使用）。clone の保存先は clone-out/<英数字> に固定。check に画面から渡せる引数は url、pages（1〜20）、delay（3〜600秒）、links（0〜100）の4つだけで、widths と --test-host は渡せない（既定値）。実行の排他（running）は clone と check で共有する。Host が localhost 以外、x-reflow ヘッダー無し、他Originは拒否。新しいコマンドを足すときも同じ方針にする。
 - bridge は dev サーバー専用（apply: serve）。ビルド後・公開版（Vercel）には含まれない。公開版では実行ボタンが出ず、コマンドと手順だけが表示される。
-- Vite が clone-out/ を監視すると、保存のたびにページがリロードされる。vite.config.ts の server.watch.ignored を外さない。
+- Vite が clone-out/ を監視すると、保存のたびにページがリロードされる。vite.config.ts の server.watch.ignored（clone-out・sitemap-out・rfix-out）を外さない。CLI の出力先を新しく作ったら、ここと .gitignore に足す。
 - clone-out/ は ESLint の対象外にする（package.json の lint に --ignore-pattern 'clone-out/**'）。保存したサイトの minify 済み JS で数千件のエラーが出て npm run check が落ちた。
 - 同じ保存名で clone を再実行すると、中身が上書きされる。残したいものは保存名を変えるか、先にコピーする。
 - clone は1ページごとに十数秒かかり、2ページ目以降は間隔（既定5秒）も空ける。9ページで数分かかる。ログが (1/9) で止まって見えても実行中のことが多い。止めるときは画面の「停止」。裏に残ったら pkill -f cli/clone.ts と pkill -f chromium。
@@ -197,7 +200,7 @@ clone の仕様:
   - PNG ロゴ: 輪郭トレースで SVG 化してから同じ手順。単色の単純な形のみ
   - 写真: 本物の3Dは不可。疑似3D（深度推定でのパララックス、板を傾ける、シルエット押し出し）。見栄えは入力次第
   - 実装: ブラウザ内で完結。three.js はこのツールのページだけ遅延読み込みにして、他ツールのバンドルを増やさない
-- R. sitemap.xml 自動作成（未着手・案のみ、動作は未確認）
+- R. sitemap.xml 自動作成（CLI は実装済み・2026-12-08。bridge と画面、既存 sitemap との比較は未着手。以下は当初の案）
   - 方式: URL を入れて、robots.txt と既存 sitemap（WordPress は /wp-sitemap.xml）を確認し、内部リンクをたどってページ一覧を作り、sitemap.xml と robots.txt 用の Sitemap 行を出力する
   - 除外: 404、別ドメインへのリダイレクト、noindex、canonical が別URL、# やクエリ違い、/wp-admin/ など
   - 実装: cli/sitemap.ts（clone の取得処理を流用）、bridge に cmd=sitemap を許可（引数は厳しく検査。許可は clone、ZIP 取得、check、sitemap だけ）。Vercel 上では実行できず、手順のみ表示
@@ -311,6 +314,7 @@ clone の仕様:
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
+| 2026-12-08 | Claude | sitemap の CLI（cli/sitemap.ts、npm run sitemap）と判定の純粋関数（src/features/sitemap/rules.ts、テスト11件）を追加。vite.config.ts の監視の除外（clone-out・sitemap-out・rfix-out）を戻した。README に Mini DevTools の方向と Animation Extractor の案（AD）を追加 | npm run check 通過（10ファイル・71件）。fixture と test.medibody.info で実機確認済み。bridge と画面、既存 sitemap との比較は未着手。次は §4 の1番 |
 | 2026-12-08 | Claude | check に bridge（cmd=check）と画面（CheckTool.tsx、日英）を追加。メタ情報（title・description・OGP の欠落、ページ間の重複）と alt 抜けの検出を追加（metaFindings、duplicateMeta、META_SRC）。GitHub Pages のデプロイを外し CI だけにした（ci.yml） | npm run check 通過（9ファイル・60件）。CI は 539ccdb で成功。check の画面（従来の項目）は目視確認済み。メタ情報の画面表示と og:image のソース確認は済み（RYOSUKE）。公開URLも全項目を目視確認済み（RYOSUKE）。43c5a57 の CI は成功。Privacy Scanner のチェックボックスの崩れを修正（eeb8c07）。次は §4 の1番 |
 | 2026-12-08 | Claude | J ヘルスチェックの最初の範囲を CLI で実装（cli/check.ts、cli/robots.ts、src/features/check/rules.ts とテスト10件）。評価コードを文字列で渡して __name エラーを回避。接続エラーは1回再試行し、確定しない失敗は warn にした | npm run check 通過（9ファイル・57件）。意図的に引っかかるHTMLで実機確認済み。再試行の実効性は未確認。bridge と画面は未着手。次は §4 の2番 |
 | 2026-12-08 | Claude | cleanup・resize・merge・clone、共通UI、メニュー名、使い方を日英対応にした（src/i18n/dict/ に分割、usage.ts に統一して src/app/usage.ts を削除）。formatSize に locale を渡す。validateClone はエラーキーを返し、resize の例外はコードにした | npm run check 通過（8ファイル・47件）。英語表示は目視確認済み（RYOSUKE）。push 済み。公開URLでの確認は未記録。次は §4 の1番 |
