@@ -65,7 +65,7 @@
 - src/features/<tool>/: ロジック（純粋関数 + *.test.ts）と *Tool.tsx
 - cli/rfix.ts: 検査 CLI。検出・修正ロジックは features/responsive-fix と共有
 - cli/clone.ts: URL保存 CLI（Playwright）
-- cli/check.ts: 公開前チェック CLI（npm run sitecheck -- <URL> [--pages 5] [--delay 5] [--links 30] [--widths 375,768,1280] [--test-host a,b] [--json]）。判定ロジックは src/features/check/rules.ts（純粋関数 + rules.test.ts）。指摘は日本語の文ではなくコード（FindingCode）で持つ。終了コードは error があれば1、なければ0、実行エラーは2
+- cli/check.ts: 公開前チェック CLI（npm run sitecheck -- <URL> [--pages 5] [--delay 5] [--links 30] [--widths 375,768,1280] [--test-host a,b] [--json]）。判定ロジックは src/features/check/rules.ts（純粋関数 + rules.test.ts）。メタ情報は metaFindings（1ページ分の欠落と alt 抜け）と duplicateMeta（巡回後に全ページで title・description の重複を判定）。ページからの取得は評価コードを文字列（META_SRC）で渡す。指摘は日本語の文ではなくコード（FindingCode）で持つ。終了コードは error があれば1、なければ0、実行エラーは2
 - cli/robots.ts: robots.txt の判定（check.ts 用）。clone.ts には同じ処理が残っていて、まだ共通化していない
 - cli/bridge.ts: Vite プラグイン。dev サーバーに /__reflow/ping、/__reflow/run（clone と check の実行。check は --json で出力）、GET /__reflow/zip?name=<保存名>（clone-out/<保存名>/ を ZIP で返す）を足す。Web 画面から clone をローカル実行し、結果を ZIP で受け取る
 
@@ -76,7 +76,7 @@
 - cleanup: 未使用CSS/画像/JSの検出、SCSS分割
 - resize: 画像の一括リサイズ
 - merge: 行単位LCS差分
-- check: 公開前チェック（CLI + bridge + 画面 src/features/check/CheckTool.tsx、日英対応。画面の実行ボタンは dev のときだけ表示し、実行前に「自分が管理するサイト、または許可を得たサイト」への同意チェックが要る）。リンク切れ・読み込み失敗、noindex（meta と X-Robots-Tag）、テストURLの残り、3幅の横スクロールを検出する
+- check: 公開前チェック（CLI + bridge + 画面 src/features/check/CheckTool.tsx、日英対応。画面の実行ボタンは dev のときだけ表示し、実行前に「自分が管理するサイト、または許可を得たサイト」への同意チェックが要る）。リンク切れ・読み込み失敗、noindex（meta と X-Robots-Tag）、テストURLの残り、3幅の横スクロール、title・description・OGP（og:title・og:description・og:image）の欠落、ページ間の title・description の重複、alt 属性が無い画像（alt="" は装飾画像として数えない）を検出する
 - clone: URLを指定してHTML・CSS・JS・画像・フォントを保存し、パスをローカルに書き換える。画面（features/clone）はコマンド表示、dev 時のみ「ローカルで実行」ボタンと出力欄を表示する
 
 clone の仕様:
@@ -98,6 +98,7 @@ clone の仕様:
 - vite.config.ts で clone-out/ を監視から外している（保存中にページがリロードされ、出力欄が消えるのを防ぐため）。lint も clone-out/ を対象外にしている。
 - 画面の目視確認は、clone の動作と、cleanup・resize・merge の使い方の表示のみ。Privacy Scanner の日本語表示は確認済み（2026-12-08）。全ツールの英語表示も確認済み（2026-12-08）。cleanup・resize・merge の機能本体は未確認。
 - check CLI は2026-12-08に実機確認済み。意図的に引っかかるHTML（noindex、テストURL2件、900px要素）で、noindex・test-url・横スクロール（375/768で検出、1280で非検出）が出ることを確認。example.com は指摘0件。test.medibody.info では noindex（X-Robots-Tag）が3ページで出た。
+- check のメタ情報・alt 抜け（156a535、使い方の日英は c36105a）: npm run check 通過（9ファイル・60件）。意図的に引っかかるHTML（2ページ、title・description が同一、og:* なし、alt なし1枚と alt="" 1枚）で、og:title・og:description・og:image の欠落、title・description の重複（各2ページ）、alt 抜け各1件（alt="" は数えない）が出ることを CLI で確認。test.medibody.info（3ページ）では og:image の欠落だけが3ページで出た。ソースに og:image が本当に無いか（誤検出でないか）は未確認。画面での表示（警告への表示、English 切り替え）も未確認。
 - check の画面は2026-12-08に目視確認済み（RYOSUKE）。example.com は「指摘なし」。test.medibody.info（5ページ・リンク5件）は noindex 5件と、/record/ の 404（リンク切れ）1件が「重大」に出た。English に切り替えても結果が残り、ラベルだけ切り替わる。ftp://x で赤字のエラーが出て、同意があっても実行ボタンは押せない。同意を外すと押せない。
 - CI は .github/workflows/ci.yml だけ（deploy なし。公開は Vercel）。539ccdb の実行は成功。Node.js 20 の非推奨警告のみ残っている。
 - check の未確認: 接続エラーの再試行（1回再試行し、それでも接続できなければ warn）は、npm run check の通過のみで、実際の切断での動作は未確認。初回の実行では、profile/ と golf/ で ECONNRESET が起きたが、2回目は再現しなかった（原因は未確認）。リンク切れが 404 で出るケース、本番サイトでの誤検出の有無も未確認。
@@ -107,7 +108,7 @@ clone の仕様:
 ## 4. 次にやること（上から順）
 
 1. [ ] 公開URL（https://reflow-ashen.vercel.app/）で、English ボタン・Privacy Scanner・5ツールの英語表示を確認する。あわせて、公開前チェック（#check）の画面が出ること、実行ボタンが出ず手順だけが表示されることを確認する（push 後。公開URLでの確認は未記録）。
-2. [ ] J の次の範囲: メタ情報（title/description/OGP）、sitemap（R）、alt 抜けなど。AB セキュリティチェックは別に着手する。check で /record/ の 404 が出た件（test.medibody.info。未公開ページか、直す対象か）は RYOSUKE の判断待ち。
+2. [ ] J の続き: (1) メタ情報・alt 抜けの画面確認（npm run dev の #check で test.medibody.info を流し、og:image の「メタ情報が無い」が警告に出て、English で Missing meta tag に変わり結果が残るか）と、test.medibody.info のソースに og:image が無いことの確認 (2) sitemap（R）。AB セキュリティチェックは別に着手する。check で /record/ の 404 が出た件（test.medibody.info。未公開ページか、直す対象か）は RYOSUKE の判断待ち。
 3. [ ] clone の改善: srcset、インライン style の url()。
 4. [ ] ZIP 読み込み（使い道は、responsive-fix の画面を消したため要再検討）。
 5. [ ] 他の機能を bridge 経由で画面から実行できるようにするか判断する（追加するときは §5 の方針に従う）。
@@ -129,7 +130,8 @@ clone の仕様:
 - dev を起動したまま別のターミナルで npm run dev を実行すると、5174 など別ポートで起動する。pkill -f vite で止めてから起動し直す。
 - 長いコマンドは1行ずつ貼る。ターミナルの折り返しで2つのコマンドが連結され、保存先が clone-out/site-linkednpm になったことがある。
 - ターミナルに cat > や python3 - を含む長いコマンドを貼ると、途中が抜けてファイルが作られないことがある。バッククォートを含むコードは特に切れやすい（heredoc> で待機したら Ctrl+C）。貼ったあとに ls と grep と npm run check で必ず確認する（clone.ts と command.test.ts がこれで一度抜けた）。
-- page.evaluate に関数（特にアロー関数を含むもの）を渡すと、tsx（esbuild）が __name という補助コードを差し込み、ブラウザ側で ReferenceError: __name is not defined になる。cli/check.ts では、評価コードを文字列（INFO_SRC、WIDTH_SRC）で渡して避けた。rfix は inspect.page.js を文字列で渡している。
+- page.evaluate に関数（特にアロー関数を含むもの）を渡すと、tsx（esbuild）が __name という補助コードを差し込み、ブラウザ側で ReferenceError: __name is not defined になる。cli/check.ts では、評価コードを文字列（INFO_SRC、WIDTH_SRC、META_SRC）で渡して避けた。rfix は inspect.page.js を文字列で渡している。
+- Python の編集スクリプトで、TS の文字列に入る文言へ \" を書くと、書き込まれるのはただの " になり、TS の文字列が途中で閉じる（usage.ts で TS1005 が出た）。辞書や使い方の文言には " を使わない。
 - zsh では grep の --include=*.ts がファイル名の展開と解釈されて失敗する。引用符で囲む。
 - ターミナルのコマンドにコメント（#）を付けない（zsh で command not found: # になる）。
 - README を触る前は git status --short で未コミットを確認する。壊れたら git restore README.md。
@@ -300,6 +302,7 @@ clone の仕様:
 
 | 日付 | 担当AI | やったこと | 次の担当への申し送り |
 | --- | --- | --- | --- |
+| 2026-12-08 | Claude | check に bridge（cmd=check）と画面（CheckTool.tsx、日英）を追加。メタ情報（title・description・OGP の欠落、ページ間の重複）と alt 抜けの検出を追加（metaFindings、duplicateMeta、META_SRC）。GitHub Pages のデプロイを外し CI だけにした（ci.yml） | npm run check 通過（9ファイル・60件）。CI は 539ccdb で成功。check の画面（従来の項目）は目視確認済み。メタ情報の画面表示と og:image のソース確認は未確認。公開URLでの確認も未記録。次は §4 の1番 |
 | 2026-12-08 | Claude | J ヘルスチェックの最初の範囲を CLI で実装（cli/check.ts、cli/robots.ts、src/features/check/rules.ts とテスト10件）。評価コードを文字列で渡して __name エラーを回避。接続エラーは1回再試行し、確定しない失敗は warn にした | npm run check 通過（9ファイル・57件）。意図的に引っかかるHTMLで実機確認済み。再試行の実効性は未確認。bridge と画面は未着手。次は §4 の2番 |
 | 2026-12-08 | Claude | cleanup・resize・merge・clone、共通UI、メニュー名、使い方を日英対応にした（src/i18n/dict/ に分割、usage.ts に統一して src/app/usage.ts を削除）。formatSize に locale を渡す。validateClone はエラーキーを返し、resize の例外はコードにした | npm run check 通過（8ファイル・47件）。英語表示は目視確認済み（RYOSUKE）。push 済み。公開URLでの確認は未記録。次は §4 の1番 |
 | 2026-12-08 | Claude | Privacy Scanner（検出・伏せ字・復元、日英）と src/i18n を追加。Responsive Fix の画面と、画面専用だった sample.ts・scan.ts を削除（CLI の rfix は残す）。優先一覧の1番に着手 | Privacy Scanner の画面は目視確認済み（RYOSUKE）。push 済み（90c3785）。公開URLでの確認は未記録 |
