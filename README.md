@@ -46,7 +46,8 @@
 公開版に出るツール: privacy、cleanup、resize、merge、path-convert。手元の npm run dev だけで出るツール: clone、check、sitemap。
 
 - privacy: Privacy Scanner。完成、目視確認済み
-- cleanup / resize / merge: 使い方の表示のみ確認。機能本体は未確認
+- cleanup / resize: 使い方の表示のみ確認。機能本体は未確認
+- merge: 差分を変更のまとまり（hunk）に分け、1つずつ採用/却下でき、Undo/Redo（Ctrl/Cmd+Z、Ctrl/Cmd+Shift+Z）に対応（2026-12-08）。純粋関数 hunks.ts と、状態の reducer decisions.ts にテストあり。画面操作のテスト7件（MergeTool.test.tsx、jsdom + Testing Library）。目視は1行入力・3行/4行入力の ja で確認済み、英語表示は未確認。履歴は最大100件
 - clone: CLI と画面（ZIP 保存まで）確認済み。srcset、style 属性、<style> の url() の書き換えに対応（src/features/clone/rewrite.ts、2026-12-08）。srcset は保存できた候補だけをローカルパスにし、保存されなかった候補は元の URL のまま残す。travelwest.jp の1ページ（assets 90件）で画面が崩れないことを確認済み。複数候補の srcset と url() の置き換えは、実ページでは未確認（単体テストのみ）【Node 専用・手元のみ・保守のみ。新規開発しない】
 - check: 公開前チェック。CLI・bridge・画面とも確認済み【Node 専用・手元のみ・保守のみ。新規開発しない】
 - sitemap: CLI・既存 sitemap との比較・bridge・画面とも確認済み【Node 専用・手元のみ・保守のみ。新規開発しない】
@@ -68,7 +69,7 @@ path-convert の進捗:
 - 画面（PathConvertTool）接続済み、tools.ts・辞書・usage に登録済み。出力3形式（相対・ルート相対・絶対）× index 形式2種（ファイル・ディレクトリ）を画面で確認。canonical・og:image の絶対URL化、クエリ・ハッシュの保持、外部URLが変わらないこと、ダウンロードZIPの中身（相対＋ディレクトリ形式）を確認済み
 - convert-canonical.test.ts: canonical が3形式×2 index 形式で同じ結果になる回帰テスト6件
 - convertZip: missingTarget 警告（参照先がZIPに無い。index.html 補完あり、ファイル×参照先ごとに重複除去）、解凍後サイズ上限 MAX_UNCOMPRESSED_BYTES=300MB（extractedTooLarge。事前は JSZip 内部の _data.uncompressedSize、事後は実サイズで確認）。convertRef に onTarget を追加。テスト7件（convert-zip-checks.test.ts）
-- TypeScript・ESLint・Vitest 全40ファイル、540テスト成功
+- TypeScript・ESLint・Vitest 全43ファイル、566テスト成功
 - git diff --check 成功
 - missingTarget 警告と解凍後サイズ上限（300MB）は画面で確認済み（2026-12-08。警告は参照先が無い分だけ出て、330MBの ZIP は extractedTooLarge で止まり画面は固まらない）
 - トップフォルダ付き ZIP（site/index.html の形）は、全ファイルが1つのフォルダの下にあり直下にファイルが無いときだけ、そのフォルダをルートとして扱う（detectTopFolder。__MACOSX/ と .DS_Store は数えない）。警告 topFolderRoot で案内し、出力 ZIP のフォルダ構成は変えない。画面（ja・en）で確認済み（2026-12-08。ルート相対が /img/a.png になり、出力 ZIP は site/ のまま）
@@ -82,12 +83,14 @@ path-convert の進捗:
 
 ## 4. 次にやること（上から順）
 
-1. [ ] （最優先）docs/ideas.md の C を実装する: cleanup・merge の差分の採用/却下 + Undo/Redo（V の優先案）。着手前に ideas.md の C と V、既存の src/features/merge/diff.ts を読む
-2. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
+1. [ ] （最優先）docs/ideas.md の C の続き: cleanup への組み込み（変換前後の差分を、merge と同じ hunk の仕組みで採用/却下）。merge 側は完了（hunks.ts、decisions.ts、画面、テスト）。着手前に src/features/cleanup/CleanupTool.tsx と analyze.ts を読む
+   - C の残り（V の品質項目）: README に設計メモ（なぜ useReducer と履歴の積み方にしたか）、操作GIF、アクセシビリティ確認（キーボード操作、フォーカス）
+2. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから。vitest を上げたら @testing-library/jest-dom（8 は vitest 5 以上が前提）を足すか再検討する
 
-## 5. 落とし穴（主要6つ。全文は docs/pitfalls.md）
+## 5. 落とし穴（主要。全文は docs/pitfalls.md）
 
 - ターミナルを開いたら最初に rf。~/Alfree で cat > src/... を貼ると別の場所にファイルができる
+- @testing-library/jest-dom の最新版（8）は vitest 5 以上が前提で、vitest 2 とは npm install が ERESOLVE で失敗する。--force や --legacy-peer-deps は使わず、入れない（検証は toHaveProperty などで足りる）。画面のテストは、ファイル先頭に // @vitest-environment jsdom を書く（既定の環境は node のまま）
 - 長いコマンドは1つずつ貼る。cat > の貼り付けは途中が抜けることがあるので、wc -l と npm run check で必ず確認する
 - bridge（cli/bridge.ts）は任意コマンド実行の口にしない。許可は clone、ZIP 取得、check、sitemap だけで、引数は検証して配列で渡す。新しいコマンドも同じ方針
 - page.evaluate に関数を渡すと __name エラーになる。評価コードは文字列で渡す
