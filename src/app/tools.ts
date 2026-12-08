@@ -30,4 +30,5 @@ export const TOOLS: Tool[] = [
   tool("resize", "tool.resize", () => import("@/features/resize/ResizeTool")),
   tool("merge", "tool.merge", () => import("@/features/merge/MergeTool")),
   tool("clone", "tool.clone", () => import("@/features/clone/CloneTool")),
+  tool("check", "tool.check", () => import("@/features/check/CheckTool")),
 ];

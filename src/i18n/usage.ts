@@ -61,6 +61,24 @@ export const USAGE_BY_LANG: Record<string, Record<Lang, string[]>> = {
       "Review the differences and apply them to your own code.",
     ],
   },
+  check: {
+    ja: [
+      "調べたいURL、巡回するページ数、読込間隔、確認するリンクの数を入力します。最初はページ数を2〜3にしてください。",
+      "自分が管理しているサイト、または許可を得たサイトであることにチェックを入れて、「ローカルで実行」を押します。",
+      "終わると、重大・警告・情報に分けて一覧が出ます。重大は公開前に直す点、警告は確認が必要な点です。",
+      "確認する項目は、ページとリンクのエラー、noindex の残り、テストURLの残り、3つの画面幅（375・768・1280px）での横スクロールです。",
+      "「ローカルで実行」は、手元で npm run dev を起動したときだけ表示されます。表示されない場合は、画面のコマンドをターミナルに貼って実行してください。",
+      "「指摘なし」は、問題がないことの保証ではありません。接続が一時的に切れたリンクは、警告として出ます。",
+    ],
+    en: [
+      "Enter the URL, the number of pages to visit, the delay and the number of links to verify. Start with 2 or 3 pages.",
+      "Tick the box confirming the site is yours or you have permission, then press “Run locally”.",
+      "When it finishes, findings are listed as errors, warnings and info. Errors should be fixed before launch; warnings need a look.",
+      "It checks page and link errors, leftover noindex, leftover test URLs, and horizontal scroll at three widths (375, 768 and 1280px).",
+      "“Run locally” only appears when you start npm run dev on your machine. If it is not shown, paste the command on screen into a terminal.",
+      "“No findings” does not guarantee there are no problems. Links whose connection dropped temporarily are shown as warnings.",
+    ],
+  },
   clone: {
     ja: [
       "ターゲットURL、最大ページ数、読込間隔、保存名を入力します。最初は最大ページ数を1にしてください。",

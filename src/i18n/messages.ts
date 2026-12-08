@@ -1,3 +1,4 @@
+import * as check from "./dict/check";
 import * as cleanup from "./dict/cleanup";
 import * as clone from "./dict/clone";
 import * as common from "./dict/common";
@@ -10,6 +11,7 @@ export type Lang = "ja" | "en";
 export const ja = {
   ...common.ja,
   ...privacy.ja,
+  ...check.ja,
   ...cleanup.ja,
   ...resize.ja,
   ...merge.ja,
@@ -21,6 +23,7 @@ export type MessageKey = keyof typeof ja;
 export const en: Record<MessageKey, string> = {
   ...common.en,
   ...privacy.en,
+  ...check.en,
   ...cleanup.en,
   ...resize.en,
   ...merge.en,

@@ -11,6 +11,7 @@ interface RunBody {
   pages?: number;
   delay?: number;
   name?: string;
+  links?: number;
 }
 
 function trusted(req: IncomingMessage): boolean {
@@ -46,7 +47,7 @@ function readBody(req: IncomingMessage): Promise<string> {
 }
 
 function buildArgs(b: RunBody): string[] | null {
-  if (b.cmd !== "clone") return null;
+  if (b.cmd !== "clone" && b.cmd !== "check") return null;
   const url = String(b.url ?? "");
   try {
     if (!/^https?:$/.test(new URL(url).protocol)) return null;
@@ -57,6 +58,22 @@ function buildArgs(b: RunBody): string[] | null {
   const delay = Number(b.delay ?? 5);
   if (!Number.isFinite(pages) || pages < 1 || pages > 20) return null;
   if (!Number.isFinite(delay) || delay < 3 || delay > 600) return null;
+  if (b.cmd === "check") {
+    const links = Math.floor(Number(b.links ?? 30));
+    if (!Number.isFinite(links) || links < 0 || links > 100) return null;
+    return [
+      "tsx",
+      "cli/check.ts",
+      url,
+      "--pages",
+      String(pages),
+      "--delay",
+      String(delay),
+      "--links",
+      String(links),
+      "--json",
+    ];
+  }
   const name = /^\w[\w-]{0,39}$/.test(String(b.name ?? "")) ? String(b.name) : "site";
   return [
     "tsx",
@@ -105,7 +122,9 @@ export function reflowBridge(): Plugin {
               "content-type": "text/plain; charset=utf-8",
               "cache-control": "no-store",
             });
-            res.write("$ npm run clone -- " + args.slice(2).join(" ") + "\n");
+            if (args[1] === "cli/clone.ts") {
+              res.write("$ npm run clone -- " + args.slice(2).join(" ") + "\n");
+            }
             const child = spawn("npx", args, { cwd: process.cwd(), shell: false });
             child.stdout.on("data", (d: Buffer) => res.write(d));
             child.stderr.on("data", (d: Buffer) => res.write(d));
