@@ -21,6 +21,7 @@
 ## 1. 前提
 
 - Vite + React + TypeScript、サーバーレス。公開は Vercel（https://reflow-ashen.vercel.app/）。CI は .github/workflows/ci.yml のみ
+- Node 22 以上が必要（package.json の engines、CI も 22）。CI の actions は checkout・setup-node とも v7（2026-12-08 に Node 20 非推奨警告のため更新）
 - Web UI はブラウザ内で完結。他サイトの取得は CLI（Node）に任せ、dev のときだけ bridge 経由で画面から実行できる。公開版では手順のみ表示
 - 日英対応が必須。文言は src/i18n/dict/<ツール>.ts の ja と en に同じキーで足す。ロジックに画面の文を書かない（キーかコードを返す）。詳細は docs/spec.md
 - 配色は白黒 + RGB のみ。Bot検知回避・UA偽装・Cookie取得は実装しない。クライアント案件のコードは入れない
@@ -83,7 +84,6 @@ path-convert の進捗:
 2. [ ] sitemap の --render（JS 描画のサイト）は必要になってから
 3. [ ] clone の改善: srcset、インライン style の url()
 4. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから
-5. [ ] GitHub Actions の Node.js 20 非推奨警告への対応
 
 ## 5. 落とし穴（主要6つ。全文は docs/pitfalls.md）
 
