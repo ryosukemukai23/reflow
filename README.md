@@ -150,6 +150,7 @@ Webサイトの基本的なセキュリティ設定と、公開されている�
 - http://reflow-ashen.vercel.app/ から始めても https に切り替わって検査が通り、https と同じ結果になる。対象URL は指定どおり、各指摘の URL は https
 - www.example.com はリダイレクトせずにそのまま検査が通る
 - JSON 出力（--json）でも、target と各指摘の url からクエリ・フラグメントが消える（リクエストにはクエリを付けて送る）
+- reflow の公開URLに vercel.json のセキュリティヘッダー（CSP など）を適用後、ERROR 0・WARN 0・INFO 0（2026-12-08）。画面（Console に CSP 違反なし、テーマ切り替え、各ツール）も確認済み
 - 未確認: IPv6 で接続するサイト、robots.txt で一部を禁止しているサイト、遅いサーバーでのタイムアウト
 
 ### 注意事項
