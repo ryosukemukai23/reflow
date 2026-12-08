@@ -76,7 +76,7 @@ describe("convertZip", () => {
   });
 
   it("HTML の警告にファイル名が付く", async () => {
-    const r = await convertZip(await makeZip({ "p/a.html": '<base href="/x/">' }), base);
+    const r = await convertZip(await makeZip({ "index.html": "", "p/a.html": '<base href="/x/">' }), base);
     expect(r.warnings).toEqual([{ code: "baseTag", file: "p/a.html" }]);
   });
 

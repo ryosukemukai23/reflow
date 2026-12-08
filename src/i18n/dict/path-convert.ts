@@ -42,6 +42,7 @@ export const ja = {
   "pathConvert.warn.nonUtf8": "UTF-8 ではないため、変換せずそのまま残しました",
   "pathConvert.warn.unsafeEntryPath": "危険なパスのため、出力に含めませんでした",
   "pathConvert.warn.tooLargeText": "テキストが大きすぎるため、変換せずそのまま残しました",
+  "pathConvert.warn.topFolderRoot": "トップフォルダをルートとして扱いました（出力ZIPの構成は変わりません）",
 } as const;
 
 export const en: Record<keyof typeof ja, string> = {
@@ -88,4 +89,5 @@ export const en: Record<keyof typeof ja, string> = {
   "pathConvert.warn.nonUtf8": "Not UTF-8, so it was left unconverted",
   "pathConvert.warn.unsafeEntryPath": "Unsafe path, so it was left out of the output",
   "pathConvert.warn.tooLargeText": "Text is too large, so it was left unconverted",
+  "pathConvert.warn.topFolderRoot": "Treated the top-level folder as the site root. The output ZIP structure is unchanged",
 };

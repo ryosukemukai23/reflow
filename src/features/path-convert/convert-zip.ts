@@ -52,6 +52,28 @@ function decodeUtf8(bytes: Uint8Array): string | null {
   }
 }
 
+/**
+ * 全ファイルが1つのトップフォルダの下にあるときだけ、そのフォルダ名（"site/"）を返す。
+ * 直下にファイルがある、フォルダが複数ある場合は null。
+ * __MACOSX/ と .DS_Store、危険なパスは数えない。
+ */
+export function detectTopFolder(names: readonly string[]): string | null {
+  let top: string | null = null;
+  for (const name of names) {
+    if (isUnsafePath(name)) continue;
+    if (name.startsWith("__MACOSX/")) continue;
+    if (name.split("/").pop() === ".DS_Store") continue;
+
+    const slash = name.indexOf("/");
+    if (slash <= 0) return null;
+
+    const folder = name.slice(0, slash + 1);
+    if (top === null) top = folder;
+    else if (top !== folder) return null;
+  }
+  return top;
+}
+
 export async function convertZip(
   data: Uint8Array | ArrayBuffer,
   opts: ConvertOptions,
@@ -78,13 +100,16 @@ export async function convertZip(
   }
   if (declared > limit) throw new ZipConvertError("extractedTooLarge");
 
-  const fileSet = new Set(entries.map((e) => e.name));
+  const top = detectTopFolder(entries.map((e) => e.name));
+  const rootName = (name: string): string =>
+    top !== null && name.startsWith(top) ? name.slice(top.length) : name;
+  const fileSet = new Set(entries.map((e) => rootName(e.name)));
   const seenMissing = new Set<string>();
   let total = 0;
 
   const out = new JSZip();
   const changes: Change[] = [];
-  const warnings: Warning[] = [];
+  const warnings: Warning[] = top !== null ? [{ code: "topFolderRoot", file: top }] : [];
   const counts = { html: 0, css: 0, inline: 0, total: 0 };
 
   for (const entry of entries) {
@@ -100,26 +125,27 @@ export async function convertZip(
     if (total > limit) throw new ZipConvertError("extractedTooLarge");
     let result: Uint8Array = bytes;
     const kind = kindOf(entry.name);
+    const rel = rootName(entry.name);
 
     if (kind) {
       if (bytes.length > MAX_TEXT_BYTES) {
-        warnings.push({ code: "tooLargeText", file: entry.name });
+        warnings.push({ code: "tooLargeText", file: rel });
       } else {
         const text = decodeUtf8(bytes);
         if (text === null) {
-          warnings.push({ code: "nonUtf8", file: entry.name });
+          warnings.push({ code: "nonUtf8", file: rel });
         } else {
           const onTarget = (target: string) => {
             if (targetExists(target, fileSet)) return;
-            const key = entry.name + "\0" + target;
+            const key = rel + "\0" + target;
             if (seenMissing.has(key)) return;
             seenMissing.add(key);
-            warnings.push({ code: "missingTarget", file: entry.name, detail: "/" + target });
+            warnings.push({ code: "missingTarget", file: rel, detail: "/" + target });
           };
           const r: ConvertFileResult =
             kind === "html"
-              ? convertHtmlFile(text, entry.name, opts, onTarget)
-              : convertCssFile(text, entry.name, opts, onTarget);
+              ? convertHtmlFile(text, rel, opts, onTarget)
+              : convertCssFile(text, rel, opts, onTarget);
           changes.push(...r.changes);
           warnings.push(...r.warnings);
           counts.html += r.counts.html;

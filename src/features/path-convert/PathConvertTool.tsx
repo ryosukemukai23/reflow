@@ -33,6 +33,7 @@ const WARN_KEY: Record<WarningCode, MessageKey> = {
   nonUtf8: "pathConvert.warn.nonUtf8",
   unsafeEntryPath: "pathConvert.warn.unsafeEntryPath",
   tooLargeText: "pathConvert.warn.tooLargeText",
+  topFolderRoot: "pathConvert.warn.topFolderRoot",
 };
 
 export default function PathConvertTool() {

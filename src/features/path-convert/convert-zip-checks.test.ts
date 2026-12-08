@@ -38,7 +38,7 @@ describe("missingTarget", () => {
   });
 
   it("CSS 内の参照先も警告する", async () => {
-    const zip = await makeZip({ "css/style.css": ".a{background:url(../img/x.png)}" });
+    const zip = await makeZip({ "index.html": "", "css/style.css": ".a{background:url(../img/x.png)}" });
     const r = await convertZip(zip, base);
     expect(r.warnings).toEqual([{ code: "missingTarget", file: "css/style.css", detail: "/img/x.png" }]);
   });

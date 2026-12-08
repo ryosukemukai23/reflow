@@ -41,7 +41,8 @@ export type WarningCode =
   | "nonUtf8"
   | "unsafeEntryPath"
   | "tooLargeText"
-  | "conditionalComment";
+  | "conditionalComment"
+  | "topFolderRoot";
 
 export type Warning = {
   code: WarningCode;
