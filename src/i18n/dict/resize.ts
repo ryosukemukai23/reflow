@@ -24,6 +24,8 @@ export const ja = {
   "resize.logSvg": "✓ {path} — {before}（SVGはそのまま）",
   "resize.logKept": "✓ {path} — {before}（圧縮効果なし・元のまま）",
   "resize.logDone": "✓ {path} — {before} → {after}（{arrow}{pct}%）",
+  "resize.errCanvas": "このブラウザでは canvas が使えません",
+  "resize.errConvert": "変換に失敗しました",
 } as const;
 
 export const en: Record<keyof typeof ja, string> = {
@@ -52,4 +54,6 @@ export const en: Record<keyof typeof ja, string> = {
   "resize.logSvg": "✓ {path} — {before} (SVG copied as-is)",
   "resize.logKept": "✓ {path} — {before} (no gain, kept original)",
   "resize.logDone": "✓ {path} — {before} → {after} ({arrow}{pct}%)",
+  "resize.errCanvas": "This browser does not support canvas",
+  "resize.errConvert": "Conversion failed",
 };

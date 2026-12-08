@@ -11,6 +11,11 @@ export const ja = {
     "実行ボタンは、ローカルで npm run dev を起動したときだけ出ます。下の手順で実行してください。",
   "clone.setupTitle": "ローカル実行の手順（初回のみ）",
   "clone.noStream": "ストリームを取得できません",
+  "clone.errUrlScheme": "http(s) のURLを入力してください",
+  "clone.errUrlFormat": "URLの形式が正しくありません",
+  "clone.errPages": "最大ページ数は1〜20",
+  "clone.errDelay": "読込間隔は3〜600秒",
+  "clone.errName": "保存名は英数字・_・-のみ（40文字まで）",
 } as const;
 
 export const en: Record<keyof typeof ja, string> = {
@@ -26,4 +31,9 @@ export const en: Record<keyof typeof ja, string> = {
     "The run button only appears when you start npm run dev locally. Follow the steps below instead.",
   "clone.setupTitle": "Steps to run locally (first time only)",
   "clone.noStream": "Could not get the output stream",
+  "clone.errUrlScheme": "Enter an http(s) URL",
+  "clone.errUrlFormat": "The URL format is invalid",
+  "clone.errPages": "Max pages must be between 1 and 20",
+  "clone.errDelay": "Delay must be between 3 and 600 seconds",
+  "clone.errName": "Save name: letters, digits, _ and - only (up to 40 characters)",
 };

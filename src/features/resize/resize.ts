@@ -77,7 +77,7 @@ async function resizeImage(file: File, s: Settings, format: OutFormat) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("canvas非対応");
+  if (!ctx) throw new Error("canvas-unsupported");
   if (format === "jpeg") {
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, width, height);
@@ -86,7 +86,7 @@ async function resizeImage(file: File, s: Settings, format: OutFormat) {
   bitmap.close();
   const mime = format === "original" ? file.type || "image/png" : MIME[format];
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, mime, s.quality / 100));
-  if (!blob) throw new Error("変換失敗");
+  if (!blob) throw new Error("convert-failed");
   return { blob, resized };
 }
 

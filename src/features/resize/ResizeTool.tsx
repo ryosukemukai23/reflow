@@ -41,7 +41,15 @@ export default function ResizeTool() {
 
   const describe = (l: ConvertLog): string => {
     const before = formatSize(l.before, locale);
-    if (l.note === "error") return t("resize.logError", { path: l.path, error: `${l.error}` });
+    if (l.note === "error") {
+      const raw = `${l.error}`;
+      const reason = raw.includes("canvas-unsupported")
+        ? t("resize.errCanvas")
+        : raw.includes("convert-failed")
+          ? t("resize.errConvert")
+          : raw;
+      return t("resize.logError", { path: l.path, error: reason });
+    }
     if (l.note === "svg") return t("resize.logSvg", { path: l.path, before });
     if (l.note === "kept-original") return t("resize.logKept", { path: l.path, before });
     const pct = Math.round(((l.after - l.before) / l.before) * 100);

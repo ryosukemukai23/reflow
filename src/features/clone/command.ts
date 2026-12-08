@@ -5,15 +5,22 @@ export interface CloneOptions {
   name: string;
 }
 
-export function validateClone(o: CloneOptions): string | null {
+export type CloneErrorKey =
+  | "clone.errUrlScheme"
+  | "clone.errUrlFormat"
+  | "clone.errPages"
+  | "clone.errDelay"
+  | "clone.errName";
+
+export function validateClone(o: CloneOptions): CloneErrorKey | null {
   try {
-    if (!/^https?:$/.test(new URL(o.url).protocol)) return "http(s) のURLを入力してください";
+    if (!/^https?:$/.test(new URL(o.url).protocol)) return "clone.errUrlScheme";
   } catch {
-    return "URLの形式が正しくありません";
+    return "clone.errUrlFormat";
   }
-  if (!(o.pages >= 1 && o.pages <= 20)) return "最大ページ数は1〜20";
-  if (!(o.delay >= 3 && o.delay <= 600)) return "読込間隔は3〜600秒";
-  if (!/^\w[\w-]{0,39}$/.test(o.name)) return "保存名は英数字・_・-のみ（40文字まで）";
+  if (!(o.pages >= 1 && o.pages <= 20)) return "clone.errPages";
+  if (!(o.delay >= 3 && o.delay <= 600)) return "clone.errDelay";
+  if (!/^\w[\w-]{0,39}$/.test(o.name)) return "clone.errName";
   return null;
 }
 

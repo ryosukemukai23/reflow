@@ -112,7 +112,7 @@ export default function CloneTool() {
             onChange={(e) => setOpts({ ...opts, name: e.target.value.trim() })}
           />
         </Field>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error">{t(error)}</p>}
       </div>
 
       {command && <CodeBlock text={command} filename="clone.sh" />}
