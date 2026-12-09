@@ -1,6 +1,8 @@
 {
   "rewrites": [
-    { "source": "/api/ph/:path*", "destination": "/api/ph?path=:path*" }
+    { "source": "/api/ph/:a/:b/:c", "destination": "/api/ph?path=:a&path=:b&path=:c" },
+    { "source": "/api/ph/:a/:b", "destination": "/api/ph?path=:a&path=:b" },
+    { "source": "/api/ph/:a", "destination": "/api/ph?path=:a" }
   ],
   "headers": [
     {
