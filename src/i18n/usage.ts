@@ -169,4 +169,22 @@ export const USAGE_BY_LANG: Record<string, Record<Lang, string[]>> = {
       "It does not fully parse the syntax, so always check the result yourself. Everything runs inside this browser.",
     ],
   },
+  "password-base64": {
+    ja: [
+      "上のタブで、「パスワード生成」か「Base64 変換」を選びます。",
+      "パスワード生成: 文字数と、使う文字の種類を選びます。設定を変えるたびに作り直され、「コピー」で受け取れます。「強さ」は文字数と種類から計算した目安です。",
+      "選んだ種類の文字は、必ず1つ以上入ります。紛らわしい文字(0 と O など)を避けたいときは、チェックを入れます。",
+      "Base64 変換: 「エンコード」は文字を Base64 に、「デコード」は Base64 を文字に戻します。入力すると自動で変換します。",
+      "URL セーフ形式は、URL やファイル名に使いたいときに選びます。デコードでは、標準形式も URL セーフ形式も読めます。",
+      "Base64 は暗号ではありません。処理はこのブラウザの中だけで行われ、入力も結果も外部に送られません。",
+    ],
+    en: [
+      "Choose “Password generator” or “Base64 converter” with the tabs above.",
+      "Password generator: set the length and the types of characters. A new password is made every time you change a setting, and “Copy” takes it. “Strength” is an estimate from the length and the types.",
+      "At least one character of every chosen type is always included. Tick the lookalike option to avoid characters such as 0 and O.",
+      "Base64 converter: “Encode” turns text into Base64 and “Decode” turns Base64 back into text. It converts as you type.",
+      "Choose the URL-safe form when the result goes into a URL or a file name. Decoding reads both the standard and the URL-safe forms.",
+      "Base64 is not encryption. Everything runs inside this browser, and your input and results are never sent anywhere.",
+    ],
+  },
 };
