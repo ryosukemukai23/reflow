@@ -87,6 +87,6 @@ cli/          手元専用の CLI
 
 ## 作者
 
-向井 良介（GitHub: [ryosukemukai23](https://github.com/ryosukemukai23)）
+向井 諒介（GitHub: [ryosukemukai23](https://github.com/ryosukemukai23)）
 
 Web 開発者。WordPress サイト構築、静的サイトの SCSS 実装、React / Next.js での開発に取り組んでいます。このリポジトリは、日々の制作で感じた不便を自分で解消するために作り、同時に設計とテストの練習の場にしています。
