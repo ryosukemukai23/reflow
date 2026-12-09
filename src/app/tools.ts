@@ -35,9 +35,9 @@ const nodeOnly: Tool[] = import.meta.env.DEV
   : [];
 
 export const TOOLS: Tool[] = [
+  tool("resize", "tool.resize", () => import("@/features/resize/ResizeTool")),
   tool("privacy", "tool.privacy", () => import("@/features/privacy/PrivacyTool")),
   tool("cleanup", "tool.cleanup", () => import("@/features/cleanup/CleanupTool")),
-  tool("resize", "tool.resize", () => import("@/features/resize/ResizeTool")),
   tool("merge", "tool.merge", () => import("@/features/merge/MergeTool")),
   ...nodeOnly,
   tool("path-convert", "tool.pathConvert", () => import("@/features/path-convert/PathConvertTool")),
