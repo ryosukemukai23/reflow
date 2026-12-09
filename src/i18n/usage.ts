@@ -203,4 +203,22 @@ export const USAGE_BY_LANG: Record<string, Record<Lang, string[]>> = {
       "The text has no meaning, so replace it before publishing. Everything runs inside this browser.",
     ],
   },
+  "dummy-image": {
+    ja: [
+      "サイズを「600x400」の形で入力します。複数ほしいときは、スペースかカンマで区切ります。「よく使うサイズ」のボタンを押すと追加できます。",
+      "背景色と文字の色は、色の四角を押して選ぶか、色コード(#cccccc など)を入力して変えます。「背景に合わせて、文字色を白か黒にする」を押すと、読みやすい文字色になります。",
+      "表示する文字を空にすると「幅×高さ」が入ります。形式は PNG か JPG を選びます。",
+      "プレビューは1つ目のサイズです。1つだけのときは画像を、複数のときは ZIP で保存できます。",
+      "下に、保存したファイルに合わせた img タグが出ます。画像フォルダを書き換えると、タグの src も変わります。「コピー」で受け取れます。",
+      "外部サービスの URL は使いません。処理はこのブラウザの中だけで行われます。公開する前に、本物の画像へ差し替えてください。",
+    ],
+    en: [
+      "Enter sizes like “600x400”. To make several, separate them with spaces or commas. The “Common sizes” buttons add one for you.",
+      "Change the background and text colors by pressing the color square or by typing a color code such as #cccccc. “Pick black or white text to match the background” gives readable text.",
+      "If the text is empty, “width × height” is shown. Choose PNG or JPG.",
+      "The preview shows the first size. One size saves as an image; several save as a ZIP.",
+      "The img tags below match the saved files. Change the image folder and the src changes too. “Copy” takes them.",
+      "No external service URL is used. Everything runs inside this browser. Replace the images with real ones before publishing.",
+    ],
+  },
 };

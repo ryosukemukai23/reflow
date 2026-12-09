@@ -45,4 +45,5 @@ export const TOOLS: Tool[] = [
   tool("comment-remove", "tool.commentRemove", () => import("@/features/comment-remove/CommentRemoveTool")),
   tool("password-base64", "tool.passwordBase64", () => import("@/features/password-base64/PasswordBase64Tool")),
   tool("dummy-text", "tool.dummyText", () => import("@/features/dummy-text/DummyTextTool")),
+  tool("dummy-image", "tool.dummyImage", () => import("@/features/dummy-image/DummyImageTool")),
 ];

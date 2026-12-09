@@ -11,6 +11,7 @@ import * as tagCheck from "./dict/tag-check";
 import * as commentRemove from "./dict/comment-remove";
 import * as passwordBase64 from "./dict/password-base64";
 import * as dummyText from "./dict/dummy-text";
+import * as dummyImage from "./dict/dummy-image";
 
 export type Lang = "ja" | "en";
 
@@ -28,6 +29,7 @@ export const ja = {
   ...commentRemove.ja,
   ...passwordBase64.ja,
   ...dummyText.ja,
+  ...dummyImage.ja,
 } as const;
 
 export type MessageKey = keyof typeof ja;
@@ -46,6 +48,7 @@ export const en: Record<MessageKey, string> = {
   ...commentRemove.en,
   ...passwordBase64.en,
   ...dummyText.en,
+  ...dummyImage.en,
 };
 
 export const MESSAGES: Record<Lang, Record<MessageKey, string>> = { ja, en };
