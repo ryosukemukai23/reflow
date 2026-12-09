@@ -42,4 +42,5 @@ export const TOOLS: Tool[] = [
   ...nodeOnly,
   tool("path-convert", "tool.pathConvert", () => import("@/features/path-convert/PathConvertTool")),
   tool("tag-check", "tool.tagCheck", () => import("@/features/tag-check/TagCheckTool")),
+  tool("comment-remove", "tool.commentRemove", () => import("@/features/comment-remove/CommentRemoveTool")),
 ];

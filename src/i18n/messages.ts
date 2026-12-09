@@ -8,6 +8,7 @@ import * as privacy from "./dict/privacy";
 import * as resize from "./dict/resize";
 import * as sitemap from "./dict/sitemap";
 import * as tagCheck from "./dict/tag-check";
+import * as commentRemove from "./dict/comment-remove";
 
 export type Lang = "ja" | "en";
 
@@ -22,6 +23,7 @@ export const ja = {
   ...sitemap.ja,
   ...pathConvert.ja,
   ...tagCheck.ja,
+  ...commentRemove.ja,
 } as const;
 
 export type MessageKey = keyof typeof ja;
@@ -37,6 +39,7 @@ export const en: Record<MessageKey, string> = {
   ...sitemap.en,
   ...pathConvert.en,
   ...tagCheck.en,
+  ...commentRemove.en,
 };
 
 export const MESSAGES: Record<Lang, Record<MessageKey, string>> = { ja, en };

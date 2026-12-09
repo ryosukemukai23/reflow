@@ -153,4 +153,20 @@ export const USAGE_BY_LANG: Record<string, Record<Lang, string[]>> = {
       "Elements whose closing tag may be omitted, such as <p> and <li>, are not reported. Everything runs inside this browser.",
     ],
   },
+  "comment-remove": {
+    ja: [
+      "上のタブで、コードの言語を選びます。ファイルを読み込むと、拡張子から言語を自動で選びます。",
+      "コメントを消したいコードを入力欄に貼り付けます。貼り付けた時点で自動的に処理します。",
+      "結果の先頭に削除した数が出て、下の欄にコメントを消したコードが出ます。「コピー」で受け取ります。",
+      "文字列の中の // や # は消しません。条件付きコメント（<!--[if IE]>）と PHP 8 の #[...] も残します。",
+      "構文を完全に解析するわけではないので、結果は必ず自分の目で確認してください。処理はこのブラウザの中だけで行われます。",
+    ],
+    en: [
+      "Choose the language of the code with the tabs above. When you load a file, the language is picked from its extension.",
+      "Paste the code into the input box. It is processed as soon as you paste.",
+      "The top of the result shows how many comments were removed, and the code without comments appears below. Use “Copy” to take it.",
+      "A // or # inside a string is not removed. Conditional comments (<!--[if IE]>) and PHP 8 #[...] are kept.",
+      "It does not fully parse the syntax, so always check the result yourself. Everything runs inside this browser.",
+    ],
+  },
 };
