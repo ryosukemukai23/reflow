@@ -187,4 +187,20 @@ export const USAGE_BY_LANG: Record<string, Record<Lang, string[]>> = {
       "Base64 is not encryption. Everything runs inside this browser, and your input and results are never sent anywhere.",
     ],
   },
+  "dummy-text": {
+    ja: [
+      "上のタブで、言語(日本語 / English)と、量の数え方(段落数・文の数・文字数)を選びます。",
+      "バーを動かして量を決めます。動かすたびに自動で作り直されます。",
+      "「作り直す」を押すと、同じ設定で別の文章になります。「コピー」で受け取れます。",
+      "結果の先頭に、段落・文・文字の数が出ます。文字数を選んだときは、指定の文字数ちょうどで句点で終わります。",
+      "意味のある文章ではありません。公開する前に必ず差し替えてください。処理はこのブラウザの中だけで行われます。",
+    ],
+    en: [
+      "Choose the language (日本語 / English) and how to count the amount (paragraphs, sentences or characters) with the tabs above.",
+      "Move the slider to set the amount. The text is remade as you move it.",
+      "“Generate again” gives different text with the same settings, and “Copy” takes it.",
+      "The top of the result shows the number of paragraphs, sentences and characters. With characters, the text is exactly that long and ends with a full stop.",
+      "The text has no meaning, so replace it before publishing. Everything runs inside this browser.",
+    ],
+  },
 };
