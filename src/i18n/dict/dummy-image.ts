@@ -32,6 +32,32 @@ export const ja = {
   "dimg.errSave": "画像を作れませんでした。サイズを小さくして、もう一度試してください。",
   "dimg.note":
     "外部サービスの URL ではなく画像ファイルを作るので、本番に外部依存が残りません。公開する前に、本物の画像へ差し替えてください。",
+  "dimg.tab.file": "ファイルで保存",
+  "dimg.tab.make": "URL を作る",
+  "dimg.tab.check": "URL を確認",
+  "dimg.width": "幅(width)",
+  "dimg.height": "高さ(height)",
+  "dimg.fontSize": "文字サイズ(空のときは自動。URL の画像だけに効きます)",
+  "dimg.group.square": "よく使う正方形",
+  "dimg.group.banner": "バナーによくあるサイズ",
+  "dimg.group.web": "Web制作でよく使うサイズ",
+  "dimg.pick": "選ぶ",
+  "dimg.url": "URL",
+  "dimg.imgTag": "img タグ",
+  "dimg.previewOne": "プレビュー",
+  "dimg.urlNote":
+    "この URL の画像は SVG です。このサイトを公開している場所でだけ表示され、手元の npm run dev では表示されません(下のプレビューは、この画面の中で作っています)。OGP やメールには使えないことがあるので、そのときは「ファイルで保存」の PNG を使ってください。URL を本番に残さないよう、公開前に本物の画像へ差し替えてください。",
+  "dimg.checkLabel": "確認したい URL を貼る",
+  "dimg.checkPlaceholder": "https://…/api/ph/3d4070/ffffff/150x150.svg?text=Hello",
+  "dimg.checkOk": "読めました。幅 {w}、高さ {h}、背景 {bg}、文字 {fg}。",
+  "dimg.err.path":
+    "URL の形が違います。…/api/ph/背景色/文字色/幅x高さ.svg の形で書いてください。",
+  "dimg.err.format": "画像の形式は SVG だけです。末尾を .svg にしてください。",
+  "dimg.err.size": "幅と高さは 1〜4000 の数字で入力してください。",
+  "dimg.err.color": "色は #rgb か #rrggbb の形で入力してください。",
+  "dimg.err.fontSize": "文字サイズは 4〜1000 の数字で入力してください。",
+  "dimg.previewFile": "保存する画像のプレビュー({w}×{h})",
+  "dimg.previewUrl": "URL の画像のプレビュー(SVG)",
 } as const;
 
 export const en: Record<keyof typeof ja, string> = {
@@ -68,4 +94,30 @@ export const en: Record<keyof typeof ja, string> = {
   "dimg.errSave": "The image could not be made. Try smaller sizes.",
   "dimg.note":
     "This makes image files instead of using an external service URL, so no external dependency is left in production. Replace them with real images before publishing.",
+  "dimg.tab.file": "Save as file",
+  "dimg.tab.make": "Make a URL",
+  "dimg.tab.check": "Check a URL",
+  "dimg.width": "Width",
+  "dimg.height": "Height",
+  "dimg.fontSize": "Font size (empty for automatic; affects the URL image only)",
+  "dimg.group.square": "Common squares",
+  "dimg.group.banner": "Common banner sizes",
+  "dimg.group.web": "Common web sizes",
+  "dimg.pick": "Choose",
+  "dimg.url": "URL",
+  "dimg.imgTag": "img tag",
+  "dimg.previewOne": "Preview",
+  "dimg.urlNote":
+    "The image at this URL is an SVG. It shows only where this site is published, not in your local npm run dev (the preview below is made inside this screen). It may not work for OGP images or email, so use the PNG from “Save as file” there. Replace the URLs with real images before publishing.",
+  "dimg.checkLabel": "Paste a URL to check",
+  "dimg.checkPlaceholder": "https://…/api/ph/3d4070/ffffff/150x150.svg?text=Hello",
+  "dimg.checkOk": "Read it. Width {w}, height {h}, background {bg}, text {fg}.",
+  "dimg.err.path":
+    "The URL has the wrong form. Write it like …/api/ph/background/text-color/widthxheight.svg.",
+  "dimg.err.format": "Only SVG is supported. End the URL with .svg.",
+  "dimg.err.size": "Enter width and height as numbers from 1 to 4000.",
+  "dimg.err.color": "Enter a color as #rgb or #rrggbb.",
+  "dimg.err.fontSize": "Enter the font size as a number from 4 to 1000.",
+  "dimg.previewFile": "Preview of the image to save ({w}×{h})",
+  "dimg.previewUrl": "Preview of the URL image (SVG)",
 };

@@ -1,31 +1,48 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, CodeBlock, Tabs } from "@/components/ui";
+import { Button, CodeBlock } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/messages";
 import { downloadBlob } from "@/lib/download";
-import { draw, renderBlob, renderZip } from "./render";
+import { draw, renderBlob } from "./render";
 import {
   DEFAULT_SPEC,
-  MAX_SIZES,
-  PRESETS,
   fileName,
   imgTag,
   normalizeColor,
-  parseSizes,
   readableText,
   type ImageFormat,
   type ImageSpec,
 } from "./spec";
+import { buildPhPath, parsePh, svgDataUrl } from "./url";
 
-const PRESET_KEY: Record<string, MessageKey> = {
-  ogp: "dimg.preset.ogp",
-  banner: "dimg.preset.banner",
-  hero: "dimg.preset.hero",
-  square: "dimg.preset.square",
-  card: "dimg.preset.card",
-  thumb: "dimg.preset.thumb",
-  favicon: "dimg.preset.favicon",
-};
+const GROUPS: readonly {
+  key: MessageKey;
+  options: readonly (readonly [string, string])[];
+}[] = [
+  {
+    key: "dimg.group.square",
+    options: ["50x50", "100x100", "150x150", "200x200", "300x300", "400x400"].map(
+      (v) => [v, v.replace("x", " x ")] as const,
+    ),
+  },
+  {
+    key: "dimg.group.banner",
+    options: ["728x90", "468x60", "320x50", "300x250", "160x600", "88x31"].map(
+      (v) => [v, v.replace("x", " x ")] as const,
+    ),
+  },
+  {
+    key: "dimg.group.web",
+    options: [
+      ["16x16", "16 x 16 | favicon"],
+      ["180x180", "180 x 180 | apple-touch-icon"],
+      ["1200x630", "1200 x 630 | OGP"],
+      ["640x480", "640 x 480 | VGA"],
+    ],
+  },
+];
+
+const hexOf = (v: string): string => normalizeColor(v)?.slice(1) ?? v.replace(/[/?#\s]/g, "");
 
 function ColorField(props: {
   label: string;
@@ -61,7 +78,9 @@ function ColorField(props: {
 
 export default function DummyImageTool() {
   const { t } = useI18n();
-  const [sizesText, setSizesText] = useState("600x400");
+  const [width, setWidth] = useState("600");
+  const [height, setHeight] = useState("400");
+  const [fontSize, setFontSize] = useState("");
   const [bg, setBg] = useState(DEFAULT_SPEC.bg);
   const [fg, setFg] = useState(DEFAULT_SPEC.fg);
   const [label, setLabel] = useState("");
@@ -70,50 +89,41 @@ export default function DummyImageTool() {
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
 
-  const parsed = useMemo(() => parseSizes(sizesText), [sizesText]);
-  const bgOk = normalizeColor(bg) !== null;
-  const fgOk = normalizeColor(fg) !== null;
+  const result = useMemo(() => {
+    const fs = fontSize.replace(/[/?#\s]/g, "");
+    return parsePh(
+      [...(fs === "" ? [] : [fs]), hexOf(bg), hexOf(fg), `${width.trim()}x${height.trim()}.svg`],
+      label,
+    );
+  }, [width, height, fontSize, bg, fg, label]);
 
-  const specs = useMemo<ImageSpec[]>(
+  const fileSpec = useMemo<ImageSpec | null>(
     () =>
-      parsed.sizes.map((s) => ({
-        ...s,
-        bg: normalizeColor(bg) ?? DEFAULT_SPEC.bg,
-        fg: normalizeColor(fg) ?? DEFAULT_SPEC.fg,
-        label,
-        format,
-      })),
-    [parsed, bg, fg, label, format],
+      result.ok
+        ? {
+            width: result.spec.width,
+            height: result.spec.height,
+            bg: result.spec.bg,
+            fg: result.spec.fg,
+            label: result.spec.text,
+            format,
+          }
+        : null,
+    [result, format],
   );
-  const first = specs[0];
 
   useEffect(() => {
-    if (canvas.current && first) draw(canvas.current, first);
-  }, [first]);
-
-  const tooMany = specs.length > MAX_SIZES;
-  const problem: string | null =
-    parsed.invalid.length > 0
-      ? t("dimg.errSizes", { list: parsed.invalid.join(", ") })
-      : specs.length === 0
-        ? t("dimg.errNone")
-        : tooMany
-          ? t("dimg.errMany", { max: MAX_SIZES })
-          : !bgOk || !fgOk
-            ? t("dimg.errColor")
-            : null;
-  const canSave = problem === null && !busy;
+    if (canvas.current && fileSpec) draw(canvas.current, fileSpec);
+  }, [fileSpec]);
 
   const save = async () => {
+    if (!fileSpec) return;
     setBusy(true);
     setSaveError(false);
     try {
-      if (specs.length === 1 && first) {
-        downloadBlob(fileName(first), await renderBlob(first));
-      } else {
-        downloadBlob("dummy-images.zip", await renderZip(specs));
-      }
+      downloadBlob(fileName(fileSpec), await renderBlob(fileSpec));
     } catch {
       setSaveError(true);
     } finally {
@@ -121,10 +131,8 @@ export default function DummyImageTool() {
     }
   };
 
-  const formats = [
-    ["png", "PNG"],
-    ["jpg", "JPG"],
-  ] as const;
+  const url = result.ok ? origin + buildPhPath(result.spec) : "";
+  const previewStyle = { maxWidth: "100%", height: "auto", border: "1px solid var(--line)" };
 
   return (
     <div className="page">
@@ -142,35 +150,58 @@ export default function DummyImageTool() {
         {t("dimg.local")}
       </p>
 
-      <label className="field">
-        {t("dimg.sizes")}
-        <input
-          type="text"
-          value={sizesText}
-          placeholder={t("dimg.sizesPlaceholder")}
-          onChange={(e) => setSizesText(e.target.value)}
-          style={{ fontFamily: "monospace" }}
-        />
-      </label>
-      <p style={{ margin: "12px 0 8px" }}>
-        <b>{t("dimg.presetLabel")}</b>
-      </p>
-      <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-        {PRESETS.map((p) => (
-          <Button
-            key={p.id}
-            small
-            variant="ghost"
-            onClick={() => {
-              const key = `${p.width}x${p.height}`;
-              const has = parseSizes(sizesText).sizes.some(
-                (s) => s.width === p.width && s.height === p.height,
-              );
-              if (!has) setSizesText((cur) => (cur.trim() === "" ? key : `${cur.trim()} ${key}`));
-            }}
-          >
-            {t(PRESET_KEY[p.id] ?? "dimg.preset.card")}
-          </Button>
+      <div className="row" style={{ flexWrap: "wrap", gap: 16 }}>
+        <label className="field" style={{ width: 120 }}>
+          {t("dimg.width")}
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={4}
+            value={width}
+            onChange={(e) => setWidth(e.target.value)}
+          />
+        </label>
+        <label className="field" style={{ width: 120 }}>
+          {t("dimg.height")}
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={4}
+            value={height}
+            onChange={(e) => setHeight(e.target.value)}
+          />
+        </label>
+        <label className="field" style={{ width: 120 }}>
+          {t("dimg.format")}
+          <select value={format} onChange={(e) => setFormat(e.target.value as ImageFormat)}>
+            <option value="png">PNG</option>
+            <option value="jpg">JPG</option>
+          </select>
+        </label>
+      </div>
+
+      <div className="row" style={{ flexWrap: "wrap", gap: 16, marginTop: 12 }}>
+        {GROUPS.map((g) => (
+          <label key={g.key} className="field" style={{ minWidth: 200 }}>
+            {t(g.key)}
+            <select
+              value=""
+              onChange={(e) => {
+                const [w, h] = e.target.value.split("x");
+                if (w && h) {
+                  setWidth(w);
+                  setHeight(h);
+                }
+              }}
+            >
+              <option value="">{t("dimg.pick")}</option>
+              {g.options.map(([value, text]) => (
+                <option key={value} value={value}>
+                  {text}
+                </option>
+              ))}
+            </select>
+          </label>
         ))}
       </div>
 
@@ -179,7 +210,12 @@ export default function DummyImageTool() {
         <ColorField label={t("dimg.fg")} hexLabel={t("dimg.hex")} value={fg} onChange={setFg} />
       </div>
       <div className="row" style={{ margin: "0 0 16px" }}>
-        <Button small variant="ghost" disabled={!bgOk} onClick={() => setFg(readableText(bg))}>
+        <Button
+          small
+          variant="ghost"
+          disabled={normalizeColor(bg) === null}
+          onClick={() => setFg(readableText(bg))}
+        >
           {t("dimg.autoText")}
         </Button>
       </div>
@@ -188,47 +224,40 @@ export default function DummyImageTool() {
         {t("dimg.label")}
         <input type="text" value={label} onChange={(e) => setLabel(e.target.value)} />
       </label>
+      <label className="field" style={{ marginTop: 12, width: 320 }}>
+        {t("dimg.fontSize")}
+        <input
+          type="text"
+          inputMode="numeric"
+          maxLength={4}
+          value={fontSize}
+          onChange={(e) => setFontSize(e.target.value)}
+        />
+      </label>
 
-      <p style={{ margin: "16px 0 8px" }}>
-        <b>{t("dimg.format")}</b>
-      </p>
-      <Tabs items={formats} value={format} onChange={setFormat} />
-
-      {problem && (
+      {!result.ok && (
         <p style={{ margin: "16px 0", fontSize: 20 }}>
-          <b>{problem}</b>
+          <b>{t(`dimg.err.${result.error}` as MessageKey)}</b>
         </p>
       )}
 
-      {first && (
+      {result.ok && fileSpec && (
         <>
-          <h2>{t("dimg.preview", { w: first.width, h: first.height })}</h2>
+          <h2>{t("dimg.previewFile", { w: fileSpec.width, h: fileSpec.height })}</h2>
           <div style={{ overflowX: "auto" }}>
-            <canvas
-              ref={canvas}
-              style={{ maxWidth: "100%", height: "auto", border: "1px solid var(--line)" }}
-            />
+            <canvas ref={canvas} style={previewStyle} />
           </div>
-        </>
-      )}
+          <div className="row" style={{ margin: "16px 0" }}>
+            <Button disabled={busy} onClick={save}>
+              {busy ? t("dimg.saving") : t("dimg.saveOne")}
+            </Button>
+          </div>
+          {saveError && (
+            <p style={{ fontSize: 20 }}>
+              <b>{t("dimg.errSave")}</b>
+            </p>
+          )}
 
-      <div className="row" style={{ margin: "16px 0" }}>
-        <Button disabled={!canSave} onClick={save}>
-          {busy
-            ? t("dimg.saving")
-            : specs.length === 1
-              ? t("dimg.saveOne")
-              : t("dimg.saveZip", { n: specs.length })}
-        </Button>
-      </div>
-      {saveError && (
-        <p style={{ fontSize: 20 }}>
-          <b>{t("dimg.errSave")}</b>
-        </p>
-      )}
-
-      {specs.length > 0 && problem === null && (
-        <>
           <label className="field">
             {t("dimg.dir")}
             <input
@@ -239,11 +268,22 @@ export default function DummyImageTool() {
             />
           </label>
           <h2>{t("dimg.tags")}</h2>
-          <CodeBlock text={specs.map((s) => imgTag(s, dir)).join("\n")} />
+          <CodeBlock text={imgTag(fileSpec, dir)} />
+
+          <h2>{t("dimg.url")}</h2>
+          <CodeBlock text={url} />
+          <h2>{t("dimg.imgTag")}</h2>
+          <CodeBlock
+            text={`<img src="${url}" width="${result.spec.width}" height="${result.spec.height}" alt="">`}
+          />
+          <h2>{t("dimg.previewUrl")}</h2>
+          <div style={{ overflowX: "auto" }}>
+            <img src={svgDataUrl(result.spec)} alt="" style={previewStyle} />
+          </div>
         </>
       )}
       <p className="sub" style={{ marginTop: 16 }}>
-        {t("dimg.note")}
+        {t("dimg.urlNote")}
       </p>
     </div>
   );

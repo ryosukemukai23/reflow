@@ -113,3 +113,29 @@ export function buildSvg(spec: PhSpec): string {
     `text-anchor="middle" dominant-baseline="central">${escapeXml(label)}</text></svg>`
   );
 }
+
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+// 貼られた URL(絶対でも、パスだけでもよい)から /ph/ 以降を読む
+export function parsePhUrl(input: string): PhResult {
+  const trimmed = input.trim().split("#")[0] ?? "";
+  const idx = trimmed.indexOf("/ph/");
+  if (idx === -1) return fail("path");
+  const rest = trimmed.slice(idx + 4);
+  const q = rest.indexOf("?");
+  const pathPart = q === -1 ? rest : rest.slice(0, q);
+  const query = q === -1 ? "" : rest.slice(q + 1);
+  const segments = pathPart.split("/").map(safeDecode);
+  return parsePh(segments, new URLSearchParams(query).get("text"));
+}
+
+// 画面のプレビュー用。ネットを使わず、CSP の img-src data: で表示できる
+export function svgDataUrl(spec: PhSpec): string {
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(buildSvg(spec));
+}
