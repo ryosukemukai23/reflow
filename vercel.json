@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/api/ph/:path*", "destination": "/api/ph?path=:path*" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
