@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { TOOLS } from "./tools";
 import { useTheme } from "./useTheme";
 import { Button } from "@/components/ui";
@@ -9,17 +9,60 @@ const fromHash = () => TOOLS.find((x) => x.id === location.hash.slice(1)) ?? TOO
 
 export default function App() {
   const [tool, setTool] = useState(fromHash);
+  const [open, setOpen] = useState(false);
+  const burger = useRef<HTMLButtonElement>(null);
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
+
   useEffect(() => {
-    const onHash = () => setTool(fromHash());
+    const onHash = () => {
+      setTool(fromHash());
+      setOpen(false);
+    };
     addEventListener("hashchange", onHash);
     return () => removeEventListener("hashchange", onHash);
   }, []);
 
+  useEffect(() => {
+    const mq = matchMedia("(min-width: 769px)");
+    const onChange = () => {
+      if (mq.matches) setOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        burger.current?.focus();
+      }
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <div className="shell">
-      <nav className="rail" aria-label={t("nav.tools")}>
+      <header className="topbar">
+        <h1 className="brand">Reflow</h1>
+        <button
+          ref={burger}
+          type="button"
+          className="burger"
+          aria-label={t("nav.tools")}
+          aria-expanded={open}
+          aria-controls="site-nav"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
+      </header>
+      <nav id="site-nav" className="rail" data-open={open} aria-label={t("nav.tools")}>
         <h1>Reflow</h1>
         {TOOLS.map((item) => (
           <a
@@ -27,6 +70,7 @@ export default function App() {
             className="nav"
             href={"#" + item.id}
             aria-current={item.id === tool.id ? "page" : undefined}
+            onClick={() => setOpen(false)}
           >
             {t(item.labelKey)}
           </a>
