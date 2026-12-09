@@ -1,8 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import JSZip from "jszip";
 import { Button, CodeBlock, FileButton, Stat, Tabs } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { downloadBlob } from "@/lib/download";
+import { initDecisions, reduce } from "../merge/decisions";
+import { countHunks } from "../merge/hunks";
+import { HunkReview } from "../merge/HunkReview";
+import { makeHunkKeyHandler } from "../merge/keys";
 import {
   analyzeCss,
   analyzeImages,
@@ -13,6 +17,7 @@ import {
   splitKeywords,
   type ImageRef,
 } from "./analyze";
+import { applyCssDecisions, buildCssReview } from "./review";
 import { toScssFiles } from "./scss";
 
 interface JsFile {
@@ -48,6 +53,7 @@ export default function CleanupTool() {
   const [keywords, setKeywords] = useState("");
   const [tab, setTab] = useState<ResultTab>("css");
   const [run, setRun] = useState(0);
+  const [decisions, dispatch] = useReducer(reduce, 0, initDecisions);
 
   const result = useMemo(() => {
     if (!run || !html.trim() || !css.trim()) return null;
@@ -62,18 +68,40 @@ export default function CleanupTool() {
     });
     return {
       analysis,
-      images: analyzeImages(html, analysis.cleanedCss, images),
+      segments: buildCssReview(css, analysis.cleanedCss),
+      html,
+      imageRefs: images,
       js: analyzeJsFiles(html, jsFiles),
-      scss: toScssFiles(analysis.cleanedCss),
     };
     // run のカウンタで「分析実行」ボタン押下時のみ再計算する
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run]);
 
+  useEffect(() => {
+    dispatch({ type: "reset", count: result ? countHunks(result.segments) : 0 });
+  }, [result]);
+
+  const hunkTotal = result ? countHunks(result.segments) : 0;
+  const adopted = decisions.present.filter(Boolean).length;
+
+  // 採用した削除だけを反映した CSS。コードブロック・SCSS・画像の使用判定はこれを使う
+  const finalCss = useMemo(
+    () => (result ? applyCssDecisions(result.segments, decisions.present) : ""),
+    [result, decisions.present],
+  );
+  const scssFiles: Record<string, string> = useMemo(
+    () => (result ? toScssFiles(finalCss) : {}),
+    [result, finalCss],
+  );
+  const imageReport = useMemo(
+    () => (result ? analyzeImages(result.html, finalCss, result.imageRefs) : null),
+    [result, finalCss],
+  );
+
   const downloadScss = async () => {
     if (!result) return;
     const zip = new JSZip();
-    for (const [path, text] of Object.entries(result.scss)) zip.file(`scss/${path}`, text);
+    for (const [path, text] of Object.entries(scssFiles)) zip.file(`scss/${path}`, text);
     downloadBlob("scss.zip", await zip.generateAsync({ type: "blob" }));
   };
 
@@ -178,7 +206,7 @@ export default function CleanupTool() {
         {t("cleanup.analyze")}
       </Button>
 
-      {result && (
+      {result && imageReport && (
         <div style={{ marginTop: 24 }}>
           <div className="stats">
             <Stat value={result.analysis.total} label={t("cleanup.statTotal")} />
@@ -188,6 +216,7 @@ export default function CleanupTool() {
               value={result.analysis.protectedSelectors.length}
               label={t("cleanup.statProtected")}
             />
+            <Stat value={`${adopted}/${hunkTotal}`} label={t("merge.adopted")} />
           </div>
           <Tabs
             value={tab}
@@ -206,19 +235,29 @@ export default function CleanupTool() {
                 title={t("cleanup.partial")}
                 items={result.analysis.partial.map((p) => `${p.original} → ${p.cleaned}`)}
               />
+              <h2>{t("cleanup.reviewTitle")}</h2>
+              {hunkTotal === 0 ? (
+                <div className="list diff">
+                  <span className="ok">{t("cleanup.reviewNone")}</span>
+                </div>
+              ) : (
+                <div onKeyDown={makeHunkKeyHandler(dispatch)}>
+                  <HunkReview segments={result.segments} decisions={decisions} dispatch={dispatch} />
+                </div>
+              )}
               <h2>{t("cleanup.cleanedCss")}</h2>
-              <CodeBlock text={result.analysis.cleanedCss} filename="cleaned.css" />
+              <CodeBlock text={finalCss} filename="cleaned.css" />
             </>
           )}
           {tab === "images" && (
             <>
               <FileList
                 title={t("cleanup.unusedImages")}
-                items={result.images.unused.map((i) => i.path)}
+                items={imageReport.unused.map((i) => i.path)}
               />
               <FileList
                 title={t("cleanup.inUse")}
-                items={result.images.used.map((i) =>
+                items={imageReport.used.map((i) =>
                   t("cleanup.usedIn", { path: i.path, where: `${i.usedIn}` }),
                 )}
               />
@@ -232,11 +271,11 @@ export default function CleanupTool() {
           )}
           {tab === "scss" && (
             <>
-              <FileList title={t("cleanup.generated")} items={Object.keys(result.scss)} />
+              <FileList title={t("cleanup.generated")} items={Object.keys(scssFiles)} />
               <div className="row" style={{ margin: "12px 0" }}>
                 <Button onClick={downloadScss}>{t("cleanup.saveZip")}</Button>
               </div>
-              <CodeBlock text={result.scss["style.scss"] ?? ""} />
+              <CodeBlock text={scssFiles["style.scss"] ?? ""} />
             </>
           )}
         </div>

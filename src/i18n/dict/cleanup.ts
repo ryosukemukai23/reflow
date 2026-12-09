@@ -31,6 +31,8 @@ export const ja = {
   "cleanup.unusedJs": "未使用JS",
   "cleanup.generated": "生成ファイル",
   "cleanup.saveZip": "ZIPで保存",
+  "cleanup.reviewTitle": "削除の採否（変更ごとに選べます）",
+  "cleanup.reviewNone": "削除される内容はありません",
 } as const;
 
 export const en: Record<keyof typeof ja, string> = {
@@ -66,4 +68,6 @@ export const en: Record<keyof typeof ja, string> = {
   "cleanup.unusedJs": "Unused JS",
   "cleanup.generated": "Generated files",
   "cleanup.saveZip": "Save as ZIP",
+  "cleanup.reviewTitle": "Review removals (choose per change)",
+  "cleanup.reviewNone": "Nothing to remove",
 };
