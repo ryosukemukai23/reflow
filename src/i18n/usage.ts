@@ -137,4 +137,20 @@ export const USAGE_BY_LANG: Record<string, Record<Lang, string[]>> = {
       "canonical and og:image are always made absolute, whatever format you choose. References that cannot be converted are left as they are, so always check the result yourself."
     ],
   },
+  "tag-check": {
+    ja: [
+      "チェックしたいHTMLを入力欄に貼り付けるか、「ファイルを選択」で読み込みます。",
+      "貼り付けた時点で自動的に調べ、結果の先頭に「問題なし」か「N 件の問題があります」と出ます。",
+      "問題は、閉じ忘れ・開始タグのない閉じタグ・入れ子の順番違いなどを、行番号つきで一覧にします。",
+      "一覧の「N 行目へ」を押すと、入力欄の該当行が選択されます。",
+      "<p> や <li> など閉じタグを省略できる要素は指摘しません。処理はこのブラウザの中だけで行われます。",
+    ],
+    en: [
+      "Paste the HTML into the input box, or load it with “Choose a file”.",
+      "It is checked as soon as you paste, and the top of the result says “No problems” or “N problems found”.",
+      "Problems such as unclosed tags, closing tags with no opening tag and wrongly nested tags are listed with line numbers.",
+      "Press “Go to line N” in the list to select that line in the input box.",
+      "Elements whose closing tag may be omitted, such as <p> and <li>, are not reported. Everything runs inside this browser.",
+    ],
+  },
 };

@@ -41,4 +41,5 @@ export const TOOLS: Tool[] = [
   tool("merge", "tool.merge", () => import("@/features/merge/MergeTool")),
   ...nodeOnly,
   tool("path-convert", "tool.pathConvert", () => import("@/features/path-convert/PathConvertTool")),
+  tool("tag-check", "tool.tagCheck", () => import("@/features/tag-check/TagCheckTool")),
 ];

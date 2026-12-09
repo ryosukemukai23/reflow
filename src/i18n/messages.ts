@@ -7,6 +7,7 @@ import * as pathConvert from "./dict/path-convert";
 import * as privacy from "./dict/privacy";
 import * as resize from "./dict/resize";
 import * as sitemap from "./dict/sitemap";
+import * as tagCheck from "./dict/tag-check";
 
 export type Lang = "ja" | "en";
 
@@ -20,6 +21,7 @@ export const ja = {
   ...clone.ja,
   ...sitemap.ja,
   ...pathConvert.ja,
+  ...tagCheck.ja,
 } as const;
 
 export type MessageKey = keyof typeof ja;
@@ -34,6 +36,7 @@ export const en: Record<MessageKey, string> = {
   ...clone.en,
   ...sitemap.en,
   ...pathConvert.en,
+  ...tagCheck.en,
 };
 
 export const MESSAGES: Record<Lang, Record<MessageKey, string>> = { ja, en };
