@@ -2,7 +2,7 @@
 
 人間・全AI共通の引き継ぎ正本。毎回読むのはこのファイルだけ。詳細は必要なときだけ docs/ を読む。作業後は §3・§4 を更新して git commit する。
 
-最終更新: 2026-12-08
+最終更新: 2026-12-09
 
 ## docs/ の使い分け
 
@@ -39,11 +39,11 @@
 - npm run seccheck -- <URL> --confirm [--json]
 - 初回は npx playwright install chromium
 
-## 3. 現状（2026-12-08）
+## 3. 現状（2026-12-09）
 
 ツール（src/features/<tool>、登録は src/app/tools.ts）:
 
-公開版に出るツール: privacy、cleanup、resize、merge、path-convert。手元の npm run dev だけで出るツール: clone、check、sitemap。
+公開版に出るツール（メニュー順）: resize、privacy、cleanup、merge、path-convert、tag-check、comment-remove、password-base64、dummy-text、dummy-image。手元の npm run dev だけで出るツール: clone、check、sitemap。
 
 - privacy: Privacy Scanner。完成、目視確認済み
 - cleanup / resize: 使い方の表示のみ確認。機能本体は未確認
@@ -54,6 +54,14 @@
 - seccheck: 公開前セキュリティチェック CLI（画面は無い）。example.com（2026-12-08、WARN 5・INFO 1）と travelwest.jp（同日、ERROR 0・WARN 77・INFO 2）で実サイトの動作を確認済み。詳細は末尾の「seccheck CLI」【Node 専用・手元のみ・保守のみ。新規開発しない】
 - responsive-fix: 画面は削除。CLI の rfix は残す（実機テスト未確認）
 - path-convert: T パス形式の一括変換を実装中。ブラウザ内でのHTML参照変換を想定
+
+新規ツール（2026-12-09。すべてブラウザ内で完結し、公開版に出る。resize はメニューの先頭へ移動）:
+
+- tag-check: 閉じタグチェッカー。scan.ts が、閉じ忘れ・開始タグのない閉じタグ・入れ子の順番違い・void 要素の閉じタグ・閉じていないタグとコメントを、行番号つきで返す。p・li など閉じタグを省略できる要素は指摘しない。script・style・textarea・title の中は読まない。テスト13件。画面確認済み（ja は確認。英語表示は個別の確認の記録なし）
+- comment-remove: コメント削除（参考: tool-place.net/tools/comdel）。strip.ts が JavaScript/TypeScript・Java/C 系・PHP・Python・Ruby・HTML・CSS に対応。文字列と正規表現の中の // は消さない。条件付きコメント（<!--[if IE]>）と PHP 8 の #[...] は残す。構文を完全には解析しないので、結果は目で確認する前提。テスト13件。画面確認済み
+- password-base64: パスワード生成と Base64 変換を同じページのタブに置く。パスワードは crypto.getRandomValues を偏りなく使い（randomIntFrom）、選んだ種類を必ず1文字含み、紛らわしい文字を避けられ、強さはビット数の目安で出す。Base64 は UTF-8 のエンコード/デコードで、URL セーフ形式に対応し、デコードは標準・URL セーフのどちらも読む。テスト17件。画面確認済み
+- dummy-text: ダミー文章。日本語/英語、段落数・文数・文字数で量を指定。固定の文のリストから選び、乱数は password.ts の cryptoRandomInt を再利用。テスト8件。画面確認済み
+- dummy-image: ダミー画像（参考: placehold.jp）。1画面に、幅・高さ・形式（PNG/JPG）・背景色と文字色（色選択と色コード）・表示文字・文字サイズを並べる。結果は、画像の保存（Canvas。render.ts）、保存した画像用の相対パスの img タグ、URL（/api/ph/…svg）と img タグ。URL の画像は SVG だけで、公開 URL なので幅・高さ 1〜4000、文字 40 文字まで、色は #rgb/#rrggbb だけに制限し、文字は必ずエスケープする。画面のプレビューは data: URL（CSP の img-src data: のまま）。Vercel の関数は api/ph/[...path].ts（Node 標準の IncomingMessage/ServerResponse）、中身は src/features/dummy-image/handler.ts の handlePh、URL の解析と SVG は url.ts。dev では cli/ph-dev.ts（Vite プラグイン、apply: serve）が /api/ph/ を返す。タブと複数サイズの ZIP は外した（render.ts の renderZip と spec.ts の parseSizes は残っているが、画面から使っていない）。テスト26件（spec 7・url 10・url-parse 4・handler 5）。未確認の項目は「未確認」を見る
 
 path-convert の進捗:
 
@@ -79,13 +87,16 @@ path-convert の進捗:
 - sitemap: 既存 sitemap がある場合の --base 付きの比較、.gz の sitemap
 - check: 実際の切断での再試行、本番サイトでの誤検出
 - seccheck: 遅いサーバーでの実際のタイムアウト（モックのテストでは確認済み。本物のソケットが止まるケースは未確認）
+- dummy-image: 1画面版の画面の目視、dev の /api/ph/（cli/ph-dev.ts）が画像を返すこと、Vercel 上の /api/ph（preview/dummy-image に push 済み。プレビュー URL で確認する）。関数から ../../src/... を import する形が、"type": "module" の Vercel で実行時に解決できるか、[...path] にパスの途中の / が届くか
+- npm run check: 新規ツールを足したあとの全体の結果は未確認（最後に見たのは 642/643 件で、辞書のテスト1件が落ちていた。直した後の再実行は未確認）
 - npm audit 6件は開発ツールのみ（--omit=dev は0件）。vitest・vite の更新は見送り中
 
 ## 4. 次にやること（上から順）
 
-1. [ ] （最優先）docs/ideas.md の C の続き: cleanup への組み込み（変換前後の差分を、merge と同じ hunk の仕組みで採用/却下）。merge 側は完了（hunks.ts、decisions.ts、画面、テスト）。着手前に src/features/cleanup/CleanupTool.tsx と analyze.ts を読む
+1. [ ] （最優先）ダミー画像の確認: preview/dummy-image のプレビュー URL で /api/ph/ff0000/333333/600x400.svg が画像で開くか（落ちたら Vercel の Functions ログを見る）。手元の画面（1画面版）と dev の受け口の目視。問題がなければ main へ。そのあと npm run check の全体の結果を確認する
+2. [ ] docs/ideas.md の C の続き: cleanup への組み込み（変換前後の差分を、merge と同じ hunk の仕組みで採用/却下）。merge 側は完了（hunks.ts、decisions.ts、画面、テスト）。着手前に src/features/cleanup/CleanupTool.tsx と analyze.ts を読む
    - C の残り（V の品質項目）: README に設計メモ（なぜ useReducer と履歴の積み方にしたか）、操作GIF、アクセシビリティ確認（キーボード操作、フォーカス）
-2. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから。vitest を上げたら @testing-library/jest-dom（8 は vitest 5 以上が前提）を足すか再検討する
+3. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから。vitest を上げたら @testing-library/jest-dom（8 は vitest 5 以上が前提）を足すか再検討する
 
 ## 5. 落とし穴（主要。全文は docs/pitfalls.md）
 
@@ -97,6 +108,11 @@ path-convert の進捗:
 - vite.config.ts の server.watch.ignored（clone-out・sitemap-out・rfix-out）を外さない。出力先を増やしたらここと .gitignore に足す
 - npm run dev を --host で外部に公開しない
 - vercel.json の CSP は、index.html のインライン script（テーマ判定）の sha256 を script-src に入れている。この script を1文字でも変えるとハッシュが変わり、公開版が真っ白になる。変えたら npm run build のあと dist/index.html から再計算して vercel.json を更新する。CSP は dev・vite preview では効かない（本番のみ）
+- api/ には Vercel の関数を置く（今は api/ph/[...path].ts だけ）。tsconfig.json の include に api を足してある。関数の本体は src/ の純粋関数（handler.ts）に分けてテストし、api/ のファイルは薄い受け口にする。npm run dev では関数は動かないので、vite.config.ts の phDev（cli/ph-dev.ts）が /api/ph/ を返す
+- 辞書の文言に、説明用の {…} を書かない。messages.test.ts が差し込み部分（{n} など）として数え、日英の名前が合わず落ちる
+- ESLint の no-control-regex: 制御文字を正規表現に書かず、文字コードで判定する関数にする（url.ts の isControl）
+- cat > の貼り付けが途中で止まると、プロンプトが heredoc> のままになる。Ctrl+C で抜け、長いファイルは cat > と cat >> の2回に分ける。URL はターミナルではなくブラウザのアドレス欄に貼る
+- npm run dev が古いまま複数残ることがある（5173〜5176 など）。lsof -nP -iTCP -sTCP:LISTEN | grep node で確認し、1つだけにする
 
 ## seccheck CLI
 
