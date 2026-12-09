@@ -1,15 +1,15 @@
 # Reflow
 
-人間・全AI共通の引き継ぎ正本。毎回読むのはこのファイルだけ。詳細は必要なときだけ docs/ を読む。作業後は §3・§4 を更新して git commit する。
+人間・全AI共通の引き継ぎ正本。毎回読むのはこのファイルだけ。詳細は必要なときだけ .ai/docs/ を読む。作業後は §3・§4 を更新して git commit する。
 
 最終更新: 2026-12-09
 
-## docs/ の使い分け
+## .ai/docs/ の使い分け
 
-- docs/spec.md: 多言語対応のルール、構成、ツール別の仕様（cli/sitemap.ts の除外条件、clone の仕様など）。そのツールを触るとき
-- docs/pitfalls.md: 落とし穴の全文。詰まったとき
-- docs/ideas.md: 機能候補 A〜AD、優先一覧、実装可否の判定。次の機能を決めるとき
-- docs/history.md: 実機確認のログと引き継ぎログ。経緯が不明なとき
+- .ai/docs/spec.md: 多言語対応のルール、構成、ツール別の仕様（cli/sitemap.ts の除外条件、clone の仕様など）。そのツールを触るとき
+- .ai/docs/pitfalls.md: 落とし穴の全文。詰まったとき
+- .ai/docs/ideas.md: 機能候補 A〜AD、優先一覧、実装可否の判定。次の機能を決めるとき
+- .ai/docs/history.md: 実機確認のログと引き継ぎログ。経緯が不明なとき
 
 ## 0. 最初にやること
 
@@ -17,7 +17,7 @@
 2. cd ~/Alfree/reflow（alias: rf）で git log --oneline -10 と git status --short を確認する
 3. §4 の一番上から着手する
 4. 経緯が不明なら RYOSUKE に聞く。推測で進めない
-5. §4 に着手できる項目が無いとき（保留・必要になってから、だけのとき）は、既存ツールの確認や整理を増やさず、docs/ideas.md の「次に作る」から実装を進める（バグ修正と公開版の不具合は除く）。着手前に ideas.md の「見送り」「作らない」を確認する。1つ作るごとに npm run check を通し、commit し、§3・§4 と ideas.md の状態を更新する
+5. §4 に着手できる項目が無いとき（保留・必要になってから、だけのとき）は、既存ツールの確認や整理を増やさず、.ai/docs/ideas.md の「次に作る」から実装を進める（バグ修正と公開版の不具合は除く）。着手前に ideas.md の「見送り」「作らない」を確認する。1つ作るごとに npm run check を通し、commit し、§3・§4 と ideas.md の状態を更新する
 
 ## 1. 前提
 
@@ -25,7 +25,7 @@
 - Vite + React + TypeScript、サーバーレス。公開は Vercel（https://reflow-ashen.vercel.app/）。CI は .github/workflows/ci.yml のみ
 - Node 22 以上が必要（package.json の engines、CI も 22）。CI の actions は checkout・setup-node とも v7（2026-12-08 に Node 20 非推奨警告のため更新）
 - Web UI はブラウザ内で完結。他サイトの取得は CLI（Node）に任せ、dev のときだけ bridge 経由で画面から実行できる。公開版ではメニューに出さない（clone・check・sitemap は DEV のみ登録。src/app/tools.ts）
-- 日英対応が必須。文言は src/i18n/dict/<ツール>.ts の ja と en に同じキーで足す。ロジックに画面の文を書かない（キーかコードを返す）。詳細は docs/spec.md
+- 日英対応が必須。文言は src/i18n/dict/<ツール>.ts の ja と en に同じキーで足す。ロジックに画面の文を書かない（キーかコードを返す）。詳細は .ai/docs/spec.md
 - 配色は白黒 + RGB のみ。Bot検知回避・UA偽装・Cookie取得は実装しない。クライアント案件のコードは入れない
 - 作業ルール: 確認済みと未確認を混ぜない。編集前に実ファイルを確認する。コマンドはコメントなしで1つずつ貼れる形にする。変更後は npm run check を通してから commit
 
@@ -94,11 +94,11 @@ path-convert の進捗:
 ## 4. 次にやること（上から順）
 
 1. [ ] （最優先）ダミー画像の確認: preview/dummy-image のプレビュー URL で /api/ph/ff0000/333333/600x400.svg が画像で開くか（落ちたら Vercel の Functions ログを見る）。手元の画面（1画面版）と dev の受け口の目視。問題がなければ main へ。そのあと npm run check の全体の結果を確認する
-2. [ ] docs/ideas.md の C の続き: cleanup への組み込み（変換前後の差分を、merge と同じ hunk の仕組みで採用/却下）。merge 側は完了（hunks.ts、decisions.ts、画面、テスト）。着手前に src/features/cleanup/CleanupTool.tsx と analyze.ts を読む
+2. [ ] .ai/docs/ideas.md の C の続き: cleanup への組み込み（変換前後の差分を、merge と同じ hunk の仕組みで採用/却下）。merge 側は完了（hunks.ts、decisions.ts、画面、テスト）。着手前に src/features/cleanup/CleanupTool.tsx と analyze.ts を読む
    - C の残り（V の品質項目）: README に設計メモ（なぜ useReducer と履歴の積み方にしたか）、操作GIF、アクセシビリティ確認（キーボード操作、フォーカス）
 3. [ ] 開発ツールの更新（vitest 2→5、vite 5→8）。別ブランチで確認してから。vitest を上げたら @testing-library/jest-dom（8 は vitest 5 以上が前提）を足すか再検討する
 
-## 5. 落とし穴（主要。全文は docs/pitfalls.md）
+## 5. 落とし穴（主要。全文は .ai/docs/pitfalls.md）
 
 - ターミナルを開いたら最初に rf。~/Alfree で cat > src/... を貼ると別の場所にファイルができる
 - @testing-library/jest-dom の最新版（8）は vitest 5 以上が前提で、vitest 2 とは npm install が ERESOLVE で失敗する。--force や --legacy-peer-deps は使わず、入れない（検証は toHaveProperty などで足りる）。画面のテストは、ファイル先頭に // @vitest-environment jsdom を書く（既定の環境は node のまま）
@@ -155,11 +155,11 @@ Webサイトの基本的なセキュリティ設定と、公開されている�
 
 ### 終了コード
 
-| コード | 意味 |
-| --- | --- |
-| 0 | ERROR の検出なし |
-| 1 | ERROR の検出あり |
-| 2 | 引数・通信・robots.txt の取得などの実行エラー |
+| コード | 意味                                          |
+| ------ | --------------------------------------------- |
+| 0      | ERROR の検出なし                              |
+| 1      | ERROR の検出あり                              |
+| 2      | 引数・通信・robots.txt の取得などの実行エラー |
 
 ### 確認状況（2026-12-08）
 
