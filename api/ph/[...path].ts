@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { handlePh } from "../../src/features/dummy-image/handler";
+import { handlePh } from "../../src/features/dummy-image/handler.js";
 
 export default function handler(req: IncomingMessage, res: ServerResponse): void {
   if (req.method !== "GET" && req.method !== "HEAD") {

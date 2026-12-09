@@ -1,4 +1,4 @@
-import { buildSvg, parsePh } from "./url";
+import { buildSvg, parsePh } from "./url.js";
 
 export interface PhResponse {
   status: number;

@@ -1,4 +1,4 @@
-import { MAX_SIZE, MIN_SIZE, normalizeColor, readableText } from "./spec";
+import { MAX_SIZE, MIN_SIZE, normalizeColor, readableText } from "./spec.js";
 
 export const MAX_TEXT = 40;
 export const MIN_FONT = 4;
